@@ -9,5 +9,8 @@
         <module name="Platformer_NTC" />
       </profile>
     </annotationProcessing>
+    <bytecodeTargetLevel>
+      <module name="Platformer_NTC" target="11" />
+    </bytecodeTargetLevel>
   </component>
 </project>
