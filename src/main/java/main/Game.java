@@ -10,7 +10,7 @@ public class Game implements Runnable {
     private GamePanel gamePanel;
     private Thread gameThread;
 
-    private final int FPS_SET = 60; // Maximum FPS
+    public static final int FPS_SET = 60; // Maximum FPS
     private final int UPDATE_TIME = 1000000000 / 20;// Minimum for how long does the game update [NanoSeconds]
 
 
@@ -41,9 +41,14 @@ public class Game implements Runnable {
         long lastUpdate = System.nanoTime();
         long now = System.nanoTime();
 
-
         while (true) {
             now = System.nanoTime();
+
+            // Game UPDATE
+            if (now - lastUpdate >= UPDATE_TIME) {
+                updateGame();
+                lastUpdate = now;
+            }
             //Render UPDATE
             if (now - lastFrame >= timePerFrame) {
                 lastFrame = now;
@@ -51,12 +56,6 @@ public class Game implements Runnable {
                 gamePanel.repaint();
                 frames++;
             }
-            // Game UPDATE
-            if (now - lastUpdate >= UPDATE_TIME) {
-                updateGame();
-                lastUpdate = now;
-            }
-
             //FPS CHECK
             if (System.nanoTime() - lastCheck >= 1000000000) {
                 lastCheck = System.nanoTime();

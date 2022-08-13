@@ -21,16 +21,16 @@ public class KeyboardInputs implements KeyListener {
     public void keyPressed(KeyEvent e) {
         switch (e.getKeyCode()) {
             case KeyEvent.VK_W:
-                gamePanel.player.addMomentumY(-2);
+                gamePanel.player.addMomentumY(-gamePanel.player.getMovementStrength());
                 break;
             case KeyEvent.VK_A:
-                gamePanel.player.addMomentumX(-2);
+                gamePanel.player.addMomentumX(-gamePanel.player.getMovementStrength());
                 break;
             case KeyEvent.VK_S:
-                gamePanel.player.addMomentumY(2);
+                gamePanel.player.addMomentumY(gamePanel.player.getMovementStrength());
                 break;
             case KeyEvent.VK_D:
-                gamePanel.player.addMomentumX(2);
+                gamePanel.player.addMomentumX(gamePanel.player.getMovementStrength());
                 break;
             case KeyEvent.VK_SPACE:
                 System.out.println("You pressed Space");

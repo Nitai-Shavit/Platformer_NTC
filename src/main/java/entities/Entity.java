@@ -6,9 +6,10 @@ import java.util.List;
 
 public class Entity {
     private int x, y;
-    int mass;
-    int forceX, momentumX, velocityX, accelerationX;
-    int forceY, momentumY, velocityY, accelerationY;
+    float mass;
+    float forceX, momentumX, velocityX, accelerationX;
+    float forceY, momentumY, velocityY, accelerationY;
+    float movementStrength;
     List<Action> actions;
 
     public Entity(int x, int y, int mass) {
@@ -29,25 +30,30 @@ public class Entity {
 
     }
 
-    public void updatePosition(){
-        x += momentumX/mass;
-        y += momentumY/mass;
+    public void updatePosition() {
+
+        velocityX += momentumX / mass + accelerationX;
+        accelerationX -= velocityX * 0.15;
+        velocityY += momentumY / mass + accelerationY;
+        x += velocityX;
+        y += velocityY;
         momentumX = 0;
         momentumY = 0;
     }
-    public void addForceX(int force) {
+
+    public void addForceX(float force) {
         this.forceX += force;
     }
 
-    public void addForceY(int force) {
+    public void addForceY(float force) {
         this.forceY += force;
     }
 
-    public void addMomentumX(int momentum) {
+    public void addMomentumX(float momentum) {
         this.momentumX += momentum;
     }
 
-    public void addMomentumY(int momentum) {
+    public void addMomentumY(float momentum) {
         this.momentumY += momentum;
     }
 
@@ -55,9 +61,7 @@ public class Entity {
         return this.x;
     }
 
-    public int getY() {
-        return this.y;
-    }
+    public int getY() {        return this.y;    }
 
     public void setX(int x) {
         this.x = x;
@@ -66,6 +70,7 @@ public class Entity {
     public void setY(int y) {
         this.y = y;
     }
+
     public void addX(int x) {
         this.x = x;
     }
