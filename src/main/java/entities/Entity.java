@@ -61,7 +61,9 @@ public class Entity {
         return this.x;
     }
 
-    public int getY() {        return this.y;    }
+    public int getY() {
+        return this.y;
+    }
 
     public void setX(int x) {
         this.x = x;

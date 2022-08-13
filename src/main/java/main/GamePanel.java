@@ -1,6 +1,7 @@
 package main;
 
 
+import entities.Entity;
 import entities.Player;
 import inputs.KeyboardInputs;
 import inputs.MouseInputs;
@@ -25,6 +26,7 @@ public class GamePanel extends JPanel {
     private BufferedImage[][] animations;
     private int aniTick, aniIndex, aniSpeed = 10;
     private int playerAction = IDLE;
+    private ArrayList<Entity> entities;
 
     public GamePanel() {
         mouseInputs = new MouseInputs();
@@ -34,6 +36,8 @@ public class GamePanel extends JPanel {
         addMouseListener(mouseInputs);
         addMouseMotionListener(mouseInputs);
         player = new Player(100, 100, 1);
+        entities = new ArrayList<>();
+        entities.add(player);
     }
 
     private void loadAnimations() {

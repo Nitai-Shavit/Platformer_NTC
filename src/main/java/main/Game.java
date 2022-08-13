@@ -4,11 +4,15 @@ import entities.Entity;
 import entities.Player;
 import inputs.KeyboardInputs;
 
+import java.util.ArrayList;
+
 
 public class Game implements Runnable {
     private GameWindow gameWindow;
     private GamePanel gamePanel;
     private Thread gameThread;
+    private ArrayList<Entity> entities;
+
 
     public static final int FPS_SET = 60; // Maximum FPS
     private final int UPDATE_TIME = 1000000000 / 20;// Minimum for how long does the game update [NanoSeconds]
@@ -19,6 +23,7 @@ public class Game implements Runnable {
         gameWindow = new GameWindow(gamePanel);
         gamePanel.requestFocus();
         startGameLoop();
+        entities = new ArrayList<>();
     }
 
     private void startGameLoop() {
@@ -28,8 +33,9 @@ public class Game implements Runnable {
     }
 
     private void updateGame() {
-        gamePanel.player.updatePosition();
-
+        for (Entity entity : entities) {
+            entity.updatePosition();
+        }
     }
 
     @Override
