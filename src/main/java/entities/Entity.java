@@ -1,15 +1,25 @@
 package entities;
 
 import main.Action;
-import utilz.Movement.*;
 
+import javax.imageio.ImageIO;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 
 import static utilz.Constants.Directions.*;
+import static utilz.Constants.PlayerConstants.*;
 import static utilz.Constants.WorldConstants.*;
 
 
 public abstract class Entity {
+
+    protected BufferedImage[][] animations;
+    protected int aniTick, aniIndex, aniSpeed = 5;
+    protected int currentAction;
     protected int x, y;
     float mass;
     float dx, d2x;
@@ -35,6 +45,8 @@ public abstract class Entity {
 
     public void update() {
         updatePosition();
+        updateAnimationTick();
+        setAnimation();
     }
 
 
@@ -49,6 +61,67 @@ public abstract class Entity {
 
     }
 
+    // loads animations from res/player_sprites
+    void loadAnimations() {
+        animations = new BufferedImage[30][12];
+        File[] files = new File("src/main/res/player_sprites").listFiles();
+        int i = 0;
+        assert files != null;
+        for (File file : files) {
+            if (file.isFile()) {
+                InputStream is = getClass().getResourceAsStream("/player_sprites/" + file.getName());
+                try {
+                    assert is != null;
+                    BufferedImage img = ImageIO.read(is);
+                    int animation_length = img.getWidth() / 120; // Size of every Animation Frame is 120*80
+                    for (int j = 0; j < animation_length; j++) {
+                        animations[i][j] = img.getSubimage(120 * j, 0, 120, 80);
+                    }
+                } catch (IOException e) {
+                    e.printStackTrace();
+                } finally {
+                    try {
+                        assert is != null;
+                        is.close();
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    }
+                    i++;
+                }
+            }
+        }
+    }
+
+    public void render(Graphics g) {
+        g.drawImage(animations[currentAction][aniIndex], (int) x, (int) y, 2 * 240, 2 * 160, null);
+    }
+
+    private void setAnimation() {
+        int startAni = currentAction;
+        currentAction = (moving) ? RUN : IDLE;
+        if (attacking) {
+            currentAction = ATTACK_1;
+        }
+        if (startAni != currentAction)
+            resetAniTick();
+    }
+
+    private void updateAnimationTick() {
+        aniTick++;
+        if (aniTick >= aniSpeed) {
+            aniTick = 0;
+            aniIndex++;
+            if (aniIndex >= getSpriteAmount(this.currentAction)) {
+                aniIndex = 0;
+                attacking = false;
+            }
+        }
+    }
+
+    private void resetAniTick() {
+        aniTick = 0;
+        aniIndex = 0;
+    }
 
     public int getX() {
         return this.x;
@@ -118,6 +191,10 @@ public abstract class Entity {
         return this.mass;
     }
 
+    public int getCurrentAction() {
+        return currentAction;
+    }
+
     public boolean isLeft() {
         return left;
     }
@@ -167,6 +244,10 @@ public abstract class Entity {
             dx = -MAX_SPEED;
         }
         this.dx = dx;
+    }
+
+    public void setCurrentAction(int currentAction) {
+        this.currentAction = currentAction;
     }
 }
 

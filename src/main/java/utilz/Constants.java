@@ -2,12 +2,13 @@ package utilz;
 
 public class Constants {
 
-    public static class WorldConstants{
+    public static class WorldConstants {
         public static final int GRAVITY = 1;
         public static final double FRICTION = 0.5;
         public static final float MAX_SPEED = 12;
     }
-    public static class Directions{
+
+    public static class Directions {
         public static final int None = -1;
         public static final int LEFT = 0;
         public static final int UP = 1;
@@ -15,7 +16,8 @@ public class Constants {
         public static final int DOWN = 3;
 
     }
-    public static class PlayerConstants{
+
+    public static class PlayerConstants {
         public static final int ATTACK_1 = 0;
         public static final int ATTACK_2 = 1;
         public static final int ATTACK_2_NM = 2;

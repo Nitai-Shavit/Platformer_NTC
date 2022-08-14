@@ -1,4 +1,4 @@
-package utilz;
+package main;
 
 import entities.Player;
 

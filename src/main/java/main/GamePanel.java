@@ -16,12 +16,13 @@ public class GamePanel extends JPanel {
 
 
     public GamePanel(Game game) {
-        mouseInputs = new MouseInputs();
-        this.game = game;
-        setPanelSize();
+        mouseInputs = new MouseInputs(this);
         addKeyListener(new KeyboardInputs(this));
         addMouseListener(mouseInputs);
         addMouseMotionListener(mouseInputs);
+        this.game = game;
+        setPanelSize();
+
     }
 
 
@@ -30,9 +31,6 @@ public class GamePanel extends JPanel {
         setPreferredSize(size);
     }
 
-    public void updateGame(){
-
-    }
 
     public void paintComponent(Graphics g) {
         super.paintComponent(g);

@@ -10,6 +10,7 @@ import static utilz.Constants.Directions.*;
 
 public class KeyboardInputs implements KeyListener {
 
+
     private GamePanel gamePanel;
 
     public KeyboardInputs(GamePanel gamePanel) {

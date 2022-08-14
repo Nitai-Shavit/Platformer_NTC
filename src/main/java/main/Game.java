@@ -91,7 +91,6 @@ public class Game implements Runnable {
                 deltaUpdate--;
                 ticks++;
             }
-            //TPS CHECK
 
             //Render UPDATE
             if (deltaFrame >= 1) {
@@ -99,7 +98,7 @@ public class Game implements Runnable {
                 deltaFrame--;
                 frames++;
             }
-            //FPS CHECK
+            //FPS & TPS CHECK
             if (System.nanoTime() - lastCheck >= 1000000000) {
                 lastCheck = System.nanoTime();
                 System.out.println("FPS: " + frames + "| TPS:" + ticks);
