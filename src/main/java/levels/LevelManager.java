@@ -1,0 +1,48 @@
+package levels;
+
+import main.Game;
+import utilz.LoadSave;
+
+import java.awt.*;
+import java.awt.image.BufferedImage;
+
+import static main.Game.*;
+
+public class LevelManager {
+    private BufferedImage[] level_sprite;
+    private Game game;
+    private Level levelone;
+
+    public LevelManager(Game game) {
+        this.game = game;
+        importTileSet();
+        levelone = new Level(LoadSave.getLevelData());
+    }
+
+    private void importTileSet() {
+        System.out.println("level_sprites/" + "ForestTileSet.png");
+        BufferedImage img = LoadSave.getSpriteAtlas("level_sprites/", "ForestTileSet.png");
+        level_sprite = new BufferedImage[64];
+        int index;
+        for (int j = 0; j < 5; j++) {
+            for (int i = 0; i < 11; i++) {
+                index = j * 12 + i;
+                level_sprite[index] = img.getSubimage(i * 32, j * 32, 32, 32);
+            }
+
+        }
+    }
+
+    public void draw(Graphics g) {
+        for (int j = 0; j < TILES_IN_HEIGHT; j++) {
+            for (int i = 0; i < TILES_IN_WIDTH; i++) {
+                int index = levelone.getSpriteIndex(i, j);
+                g.drawImage(level_sprite[index], TILES_SIZE * i, TILES_SIZE * j,  TILES_SIZE, TILES_SIZE, null);
+            }
+        }
+    }
+
+    public void update() {
+
+    }
+}

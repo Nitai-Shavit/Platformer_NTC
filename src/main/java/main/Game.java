@@ -3,6 +3,7 @@ package main;
 import entities.Entity;
 import entities.Player;
 import inputs.KeyboardInputs;
+import levels.LevelManager;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -13,9 +14,20 @@ public class Game implements Runnable {
     private GameWindow gameWindow;
     private GamePanel gamePanel;
     private Thread gameThread;
+    private LevelManager levelManager;
+
+    public static final int TILES_DEFAULT_SIZE = 32;  // Default tile Size
+    public static final float SCALE = 1.0f;  // SACLING FACTOR
+    public static final int TILES_IN_WIDTH = 40;  // Columns of tiles
+    public static final int TILES_IN_HEIGHT = 22;  // Rows of Tiles
+    public static final int TILES_SIZE = (int) (TILES_DEFAULT_SIZE * SCALE);  // Rows of Tiles
+    public static final int GAME_WIDTH = TILES_IN_WIDTH * TILES_SIZE;
+    public static final int GAME_HEIGHT = TILES_IN_HEIGHT * TILES_SIZE;
+//    public static final int GAME_WIDTH = 2560;
+//    public static final int GAME_HEIGHT = 1440;
 
 
-    public static final int FPS_SET = 120;  // Maximum FPS
+    public static final int FPS_SET = 60;  // Maximum FPS
     private final int TPS_SET = 60;    // Update ticks for second
 
     private ArrayList<Entity> entities;
@@ -26,7 +38,7 @@ public class Game implements Runnable {
         gamePanel = new GamePanel(this);
         gameWindow = new GameWindow(gamePanel);
         gamePanel.requestFocus();
-
+        System.out.println(gamePanel.getSize());
         entities = new ArrayList<>();
         entities.add(player);
 
@@ -34,7 +46,8 @@ public class Game implements Runnable {
     }
 
     private void initClasses() {
-        player = new Player(100, 100, 5);
+        player = new Player(100, 100, 5, 3, 3);
+        levelManager = new LevelManager(this);
     }
 
     private void startGameLoop() {
@@ -47,9 +60,11 @@ public class Game implements Runnable {
         for (Entity entity : entities) {
             entity.update();
         }
+        levelManager.update();
     }
 
     public void render(Graphics g) {
+        levelManager.draw(g);
         player.render(g);
     }
 
@@ -57,7 +72,7 @@ public class Game implements Runnable {
         return player;
     }
 
-    public void windowFocusLost(){
+    public void windowFocusLost() {
         player.resetDirBooleans();
     }
 
@@ -105,7 +120,6 @@ public class Game implements Runnable {
                 ticks = 0;
                 frames = 0;
             }
-
 
 
         }

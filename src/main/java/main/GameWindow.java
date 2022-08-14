@@ -13,6 +13,7 @@ public class GameWindow {
         window.setLocationRelativeTo(null);
         window.addWindowFocusListener(new WindowFocusListener() {
 
+
             @Override
             public void windowGainedFocus(WindowEvent e) {
 

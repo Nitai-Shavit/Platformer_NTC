@@ -1,6 +1,7 @@
 package entities;
 
 import main.Action;
+import utilz.LoadSave;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
@@ -18,8 +19,9 @@ import static utilz.Constants.WorldConstants.*;
 public abstract class Entity {
 
     protected BufferedImage[][] animations;
-    protected int aniTick, aniIndex, aniSpeed = 5;
+    protected int aniTick, aniIndex, aniSpeed = 10;
     protected int currentAction;
+    protected String spritePath;
     protected int x, y;
     float mass;
     float dx, d2x;
@@ -29,14 +31,17 @@ public abstract class Entity {
     boolean moving, attacking;
     int direction = None;
     protected boolean left, up, right, down;
+    protected int width_scale,height_scale;
 
 
     List<Action> actions;
 
-    public Entity(int x, int y, int mass) {
+    public Entity(int x, int y, int mass,int width_scale,int height_scale) {
         this.x = x;
         this.y = y;
         this.mass = mass;
+        this.width_scale = width_scale;
+        this.height_scale = height_scale;
         dx = 0;
         dy = 0;
         d2x = 0;
@@ -63,37 +68,27 @@ public abstract class Entity {
 
     // loads animations from res/player_sprites
     void loadAnimations() {
+
         animations = new BufferedImage[30][12];
+
         File[] files = new File("src/main/res/player_sprites").listFiles();
         int i = 0;
         assert files != null;
         for (File file : files) {
             if (file.isFile()) {
-                InputStream is = getClass().getResourceAsStream("/player_sprites/" + file.getName());
-                try {
-                    assert is != null;
-                    BufferedImage img = ImageIO.read(is);
-                    int animation_length = img.getWidth() / 120; // Size of every Animation Frame is 120*80
-                    for (int j = 0; j < animation_length; j++) {
-                        animations[i][j] = img.getSubimage(120 * j, 0, 120, 80);
-                    }
-                } catch (IOException e) {
-                    e.printStackTrace();
-                } finally {
-                    try {
-                        assert is != null;
-                        is.close();
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                    }
-                    i++;
+                BufferedImage img = LoadSave.getSpriteAtlas(this.spritePath, file.getName());
+                int animation_length = img.getWidth() / 120; // Size of every Animation Frame is 120*80
+                for (int j = 0; j < animation_length; j++) {
+                    animations[i][j] = img.getSubimage(120 * j, 0, 120, 80);
                 }
+                i++;
             }
         }
     }
 
+
     public void render(Graphics g) {
-        g.drawImage(animations[currentAction][aniIndex], (int) x, (int) y, 2 * 240, 2 * 160, null);
+        g.drawImage(animations[currentAction][aniIndex], (int) x, (int) y, height_scale * 120, width_scale * 80, null);
     }
 
     private void setAnimation() {

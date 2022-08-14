@@ -10,6 +10,9 @@ import java.awt.*;
 
 import java.util.ArrayList;
 
+import static main.Game.GAME_HEIGHT;
+import static main.Game.GAME_WIDTH;
+
 public class GamePanel extends JPanel {
     private MouseInputs mouseInputs;
     private Game game;
@@ -27,7 +30,7 @@ public class GamePanel extends JPanel {
 
 
     private void setPanelSize() {
-        Dimension size = new Dimension(1024, 768);
+        Dimension size = new Dimension(GAME_WIDTH, GAME_HEIGHT);
         setPreferredSize(size);
     }
 
