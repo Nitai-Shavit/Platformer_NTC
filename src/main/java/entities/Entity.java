@@ -1,19 +1,20 @@
 package entities;
 
 import main.Action;
+import main.Movement;
 import utilz.LoadSave;
 
-import javax.imageio.ImageIO;
+
 import java.awt.*;
+import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.List;
 
+import static main.Game.SCALE;
 import static utilz.Constants.Directions.*;
 import static utilz.Constants.PlayerConstants.*;
-import static utilz.Constants.WorldConstants.*;
+import static utilz.Methods.*;
 
 
 public abstract class Entity {
@@ -23,29 +24,48 @@ public abstract class Entity {
     protected int currentAction;
     protected String spritePath;
     protected int x, y;
+    protected int width, height;
     float mass;
-    float dx, d2x;
-    float dy, d2y;
     float movementStrength;
     float jumpStrength;
     boolean moving, attacking;
     int direction = None;
     protected boolean left, up, right, down;
-    protected int width_scale,height_scale;
+    protected boolean Airborne;
+    protected Rectangle2D.Float hitBox;
+    protected Movement movement;
+    protected float entityScaling;
+
+
+    private int[][] levelData;
+    protected float xDrawOffset;
+    protected float yDrawOffset;
 
 
     List<Action> actions;
 
-    public Entity(int x, int y, int mass,int width_scale,int height_scale) {
+    public Entity(int x, int y, int mass, int width, int height, float entityScaling) {
         this.x = x;
         this.y = y;
+        this.width = (int) (width * entityScaling);
+        this.height = (int) (height * entityScaling);
         this.mass = mass;
-        this.width_scale = width_scale;
-        this.height_scale = height_scale;
-        dx = 0;
-        dy = 0;
-        d2x = 0;
-        d2y = 0;
+        this.movement = new Movement(this);
+    }
+
+    protected void drawHitBox(Graphics g) {
+        //Debug Hitbox
+        g.setColor(Color.red);
+        g.drawRect((int) hitBox.x, (int) hitBox.y, (int) hitBox.width, (int) hitBox.height);
+    }
+
+    protected void initHitbox(float x, float y, float width, float height) {
+        hitBox = new Rectangle2D.Float(x, y, width, height);
+    }
+
+
+    public Rectangle2D.Float getHitBox() {
+        return hitBox;
     }
 
     public void update() {
@@ -56,14 +76,11 @@ public abstract class Entity {
 
 
     public void updatePosition() {
-        updateMovementValues();
-        moving = dx != 0.0 || dy != 0.0;
-        x += dx;
-        y += dy;
-    }
+        updateAirborne();
+        movement.updateYPosition();
+        movement.updateXPosition();
 
-    public void updateMovementValues() {
-
+        moving = movement.getDx() != 0.0 || movement.getDy() != 0.0;
     }
 
     // loads animations from res/player_sprites
@@ -88,12 +105,21 @@ public abstract class Entity {
 
 
     public void render(Graphics g) {
-        g.drawImage(animations[currentAction][aniIndex], (int) x, (int) y, height_scale * 120, width_scale * 80, null);
+
+        BufferedImage image = animations[currentAction][aniIndex];
+        if (movement.getDx() < 0) {
+            g.drawImage(image, (int) (hitBox.x - xDrawOffset + (width - 18) * SCALE) , (int) (hitBox.y - yDrawOffset), -(int) (width * SCALE), (int) (SCALE * height), null);
+        } else
+            g.drawImage(image, (int) (hitBox.x - xDrawOffset), (int) (hitBox.y - yDrawOffset), (int) (width * SCALE), (int) (SCALE * height), null);
+
+        drawHitBox(g);
     }
 
     private void setAnimation() {
         int startAni = currentAction;
         currentAction = (moving) ? RUN : IDLE;
+        if (Airborne)
+            currentAction = (movement.getDy() < 0) ? JUMP : FALL;
         if (attacking) {
             currentAction = ATTACK_1;
         }
@@ -118,6 +144,10 @@ public abstract class Entity {
         aniIndex = 0;
     }
 
+    public void loadLevelData(int[][] levelData) {
+        this.levelData = levelData;
+    }
+
     public int getX() {
         return this.x;
     }
@@ -126,25 +156,16 @@ public abstract class Entity {
         return this.y;
     }
 
-    public void setX(int x) {
-        this.x = x;
+    public void setX(float x) {
+        this.hitBox.x = x * SCALE;
     }
 
-    public void setY(int y) {
-        this.y = y;
-    }
-
-    public void addX(int x) {
-        this.x = x;
-    }
-
-    public void addY(int y) {
-        this.y = y;
+    public void setY(float y) {
+        this.hitBox.y = y * SCALE;
     }
 
     public void setDirection(int direction) {
         this.direction = direction;
-
     }
 
     public boolean isMoving() {
@@ -222,27 +243,25 @@ public abstract class Entity {
         this.down = down;
     }
 
-    public float getdX() {
-        return dx;
-    }
-
-    public float getdY() {
-        return dy;
-    }
-
-    public void setdX(float dx) {
-
-        if (Math.abs(dx) <= 0.001) dx = 0;
-        else if (dx > MAX_SPEED) {
-            dx = MAX_SPEED;
-        } else if (dx < -MAX_SPEED) {
-            dx = -MAX_SPEED;
-        }
-        this.dx = dx;
+    public int[][] getLevelData() {
+        return levelData;
     }
 
     public void setCurrentAction(int currentAction) {
         this.currentAction = currentAction;
     }
+
+    public boolean isAirborne() {
+        return Airborne;
+    }
+
+    public void updateAirborne() {
+        Airborne = !isOnGround(hitBox, levelData);
+    }
+
+    public void setAirborne(boolean Airborne) {
+        this.Airborne = Airborne;
+    }
+
 }
 

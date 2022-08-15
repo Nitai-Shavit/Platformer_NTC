@@ -20,7 +20,6 @@ public class LevelManager {
     }
 
     private void importTileSet() {
-        System.out.println("level_sprites/" + "ForestTileSet.png");
         BufferedImage img = LoadSave.getSpriteAtlas("level_sprites/", "ForestTileSet.png");
         level_sprite = new BufferedImage[64];
         int index;
@@ -37,9 +36,13 @@ public class LevelManager {
         for (int j = 0; j < TILES_IN_HEIGHT; j++) {
             for (int i = 0; i < TILES_IN_WIDTH; i++) {
                 int index = levelone.getSpriteIndex(i, j);
-                g.drawImage(level_sprite[index], TILES_SIZE * i, TILES_SIZE * j,  TILES_SIZE, TILES_SIZE, null);
+                g.drawImage(level_sprite[index], TILE_SIZE * i, TILE_SIZE * j, TILE_SIZE, TILE_SIZE, null);
             }
         }
+    }
+
+    public int[][] getCurrentLevel() {
+        return levelone.getLevelData();
     }
 
     public void update() {

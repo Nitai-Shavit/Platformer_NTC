@@ -10,8 +10,7 @@ import java.awt.*;
 
 import java.util.ArrayList;
 
-import static main.Game.GAME_HEIGHT;
-import static main.Game.GAME_WIDTH;
+import static main.Game.*;
 
 public class GamePanel extends JPanel {
     private MouseInputs mouseInputs;
@@ -38,16 +37,16 @@ public class GamePanel extends JPanel {
     public void paintComponent(Graphics g) {
         super.paintComponent(g);
 
-        g.setColor(Color.white);
-        for (int i = 0; i < 64; i++)
-            for (int j = 0; j < 40; j++)
-                g.fillRect(i * 20, j * 20, 20, 20);
+        g.setColor(Color.black);
+        for (int i = 0; i < TILES_IN_WIDTH * SCALE; i++)
+            for (int j = 0; j < TILES_IN_HEIGHT * SCALE; j++)
+                g.drawRect((int) (i * 32 * SCALE), (int) (j * 32 * SCALE), (int)(32 * SCALE), (int)(32 * SCALE));
 
         game.render(g);
     }
 
 
-    public Game getGame(){
+    public Game getGame() {
         return game;
     }
 }

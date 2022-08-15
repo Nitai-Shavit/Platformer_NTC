@@ -1,4 +1,4 @@
-//package managers;
+package managers;
 //
 //
 //import objects.Tile;
