@@ -1,7 +1,12 @@
 package levels;
 
+import objects.Tile;
+
 public class Level {
-    private int[][] levelData;
+    private int levelHeight;
+    private int levelWidth;
+    private int levelId;
+    private Tile[][] level;
 
     public Level(int[][] levelData){
         this.levelData = levelData;

@@ -2,9 +2,12 @@ package main;
 
 import entities.Entity;
 import entities.Player;
-import levels.LevelManager;
+import gamestates.GameState;
+import gamestates.Menu;
+import gamestates.Playing;
+import managers.LevelManager;
 
-import java.awt.*;
+import java.awt.Graphics;
 import java.util.ArrayList;
 
 
@@ -14,6 +17,9 @@ public class Game implements Runnable {
     private GamePanel gamePanel;
     private Thread gameThread;
     private LevelManager levelManager;
+
+    private Playing playing;
+    private Menu menu;
 
     public static final int TILES_DEFAULT_SIZE = 32;  // Default tile Size
     public static final float SCALE = 1.5f;  // SCALING FACTOR
@@ -27,7 +33,7 @@ public class Game implements Runnable {
 
 
     public static final int FPS_SET = 60;  // Maximum FPS
-    private final int TPS_SET = 60;    // Update ticks for second
+    private static final int TPS_SET = 60;    // Update ticks for second
 
     private ArrayList<Entity> entities;
     private Player player;
@@ -44,9 +50,8 @@ public class Game implements Runnable {
     }
 
     private void initClasses() {
-        player = new Player(100, 100, 5,120,80,1.5f);
-        levelManager = new LevelManager(this);
-        player.loadLevelData(levelManager.getCurrentLevel());
+        menu = new Menu(this);
+        playing = new Playing(this);
     }
 
     private void startGameLoop() {
@@ -56,23 +61,41 @@ public class Game implements Runnable {
     }
 
     private void updateGame() {
-        for (Entity entity : entities) {
-            entity.update();
+        switch (GameState.state) {
+            case MENU:
+                    menu.update();
+                break;
+            case PLAYING:
+                playing.update();
+            case OPTIONS:
+                break;
+            case QUIT:
+                System.exit(0);
+                break;
+            default:
+                break;
         }
-        levelManager.update();
+
+
     }
 
     public void render(Graphics g) {
-        levelManager.draw(g);
-        player.render(g);
-    }
+        switch (GameState.state) {
+            case MENU:
+                menu.draw(g);
+                break;
+            case PLAYING:
+                playing.draw(g);
+            default:
+                break;
+        }
 
-    public Player getPlayer() {
-        return player;
     }
 
     public void windowFocusLost() {
-        player.resetDirBooleans();
+        if (GameState.state == GameState.PLAYING) {
+            playing.getPlayer().resetDirBooleans();
+        }
     }
 
     @Override
@@ -124,5 +147,12 @@ public class Game implements Runnable {
         }
     }
 
+    public Menu getMenu() {
+        return menu;
+    }
+
+    public Playing getPlaying() {
+        return playing;
+    }
 
 }

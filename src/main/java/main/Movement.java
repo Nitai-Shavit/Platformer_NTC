@@ -1,10 +1,7 @@
 package main;
 
 import entities.Entity;
-import entities.Player;
 
-import static utilz.Constants.PlayerConstants.FALL;
-import static utilz.Constants.PlayerConstants.JUMP;
 import static utilz.Constants.WorldConstants.*;
 import static utilz.Methods.*;
 
@@ -39,6 +36,7 @@ public class Movement {
                 dy = 0;
             } else {
                 //Hit Ceiling
+                dy = -dy * 0.05f;
                 System.out.println("Ouch my head");
             }
             entity.getHitBox().y = getEntityYposRoofFloor(entity.getHitBox(), dy);
@@ -53,7 +51,6 @@ public class Movement {
             entity.getHitBox().x += dx;
         } else {
             entity.getHitBox().x = (getEntityXPosNextToWall(entity.getHitBox(), dx));
-            dx = 0;
         }
         //System.out.println("Airborne="+entity.isAirborne()+"|can move="+canMoveHere(entity.getHitBox().x + dx, entity.getHitBox().y, entity.getHitBox().width, entity.getHitBox().height, entity.getLevelData()));
     }
@@ -99,7 +96,7 @@ public class Movement {
         //Jump
         yMomentum = 0;
         if (!entity.isAirborne()) {
-            yMomentum += -bool2int(entity.isUp()) * entity.getJumpStrength();
+            yMomentum += -bool2int(entity.isJump()) * entity.getJumpStrength();
         }
     }
 

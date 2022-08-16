@@ -12,7 +12,6 @@ public class Player extends Entity {
         super(x, y, mass, width, height,entityScaling);
         xDrawOffset = (int) (entityScaling * 45 * SCALE);
         yDrawOffset = (int) (entityScaling * 42 * SCALE);
-        this.spritePath = "player_sprites/";
         this.currentAction = IDLE;
         super.loadAnimations();
         this.movementStrength = 5;

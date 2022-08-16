@@ -4,7 +4,6 @@ import main.Action;
 import main.Movement;
 import utilz.LoadSave;
 
-
 import java.awt.*;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
@@ -22,7 +21,6 @@ public abstract class Entity {
     protected BufferedImage[][] animations;
     protected int aniTick, aniIndex, aniSpeed = 10;
     protected int currentAction;
-    protected String spritePath;
     protected int x, y;
     protected int width, height;
     float mass;
@@ -30,7 +28,7 @@ public abstract class Entity {
     float jumpStrength;
     boolean moving, attacking;
     int direction = None;
-    protected boolean left, up, right, down;
+    protected boolean left, up, right, down, jump;
     protected boolean Airborne;
     protected Rectangle2D.Float hitBox;
     protected Movement movement;
@@ -54,12 +52,12 @@ public abstract class Entity {
     }
 
     protected void drawHitBox(Graphics g) {
-        //Debug Hitbox
+        //Debug HitBox
         g.setColor(Color.red);
         g.drawRect((int) hitBox.x, (int) hitBox.y, (int) hitBox.width, (int) hitBox.height);
     }
 
-    protected void initHitbox(float x, float y, float width, float height) {
+    protected void initHitbox(float x, float y, int width, int height) {
         hitBox = new Rectangle2D.Float(x, y, width, height);
     }
 
@@ -93,7 +91,7 @@ public abstract class Entity {
         assert files != null;
         for (File file : files) {
             if (file.isFile()) {
-                BufferedImage img = LoadSave.getSpriteAtlas(this.spritePath, file.getName());
+                BufferedImage img = LoadSave.getSpriteAtlas(LoadSave.PLAYER_ATLAS_DIR, file.getName());
                 int animation_length = img.getWidth() / 120; // Size of every Animation Frame is 120*80
                 for (int j = 0; j < animation_length; j++) {
                     animations[i][j] = img.getSubimage(120 * j, 0, 120, 80);
@@ -108,7 +106,7 @@ public abstract class Entity {
 
         BufferedImage image = animations[currentAction][aniIndex];
         if (movement.getDx() < 0) {
-            g.drawImage(image, (int) (hitBox.x - xDrawOffset + (width - 18) * SCALE) , (int) (hitBox.y - yDrawOffset), -(int) (width * SCALE), (int) (SCALE * height), null);
+            g.drawImage(image, (int) (hitBox.x - xDrawOffset + (width - 18) * SCALE), (int) (hitBox.y - yDrawOffset), -(int) (width * SCALE), (int) (SCALE * height), null);
         } else
             g.drawImage(image, (int) (hitBox.x - xDrawOffset), (int) (hitBox.y - yDrawOffset), (int) (width * SCALE), (int) (SCALE * height), null);
 
@@ -193,6 +191,7 @@ public abstract class Entity {
         right = false;
         up = false;
         down = false;
+        jump = false;
     }
 
     public float getMovementStrength() {
@@ -219,6 +218,10 @@ public abstract class Entity {
         return up;
     }
 
+    public boolean isJump() {
+        return jump;
+    }
+
     public boolean isRight() {
         return right;
     }
@@ -229,6 +232,10 @@ public abstract class Entity {
 
     public void setLeft(boolean left) {
         this.left = left;
+    }
+
+    public void setJump(boolean jump) {
+        this.jump = jump;
     }
 
     public void setUp(boolean up) {

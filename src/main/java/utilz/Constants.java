@@ -1,11 +1,25 @@
 package utilz;
 
+import main.Game;
+
 public class Constants {
 
     public static class WorldConstants {
         public static final int GRAVITY = 1;
         public static final double FRICTION = 0.5;
-        public static final float MAX_SPEED = 12;
+        public static final float MAX_SPEED = 8 * Game.SCALE;
+    }
+
+    public static class UI {
+        public static class MainMenu {
+            public static class Buttons {
+                public static final int B_WIDTH_DEFAULT = 140;
+                public static final int B_HEIGHT_DEFAULT = 56;
+                public static final int B_WIDTH = (int) (B_WIDTH_DEFAULT * Game.SCALE);
+                public static final int B_HEIGHT = (int) (B_HEIGHT_DEFAULT * Game.SCALE);
+            }
+        }
+
     }
 
     public static class Directions {
