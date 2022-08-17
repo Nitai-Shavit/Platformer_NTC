@@ -14,13 +14,19 @@ public class GameMap {
     }
 
     private void readGameData(int[][] mapData) {
-        int mapWidth = mapData[0].length;
-        int mapHeight = mapData.length;
+        int mapWidth = mapData[0][0];
+        int mapHeight = mapData[0][1];
         this.gameMap = new Tile[mapHeight][mapWidth];
         for (int y = 0; y < mapHeight; y++) {
             for (int x = 0; x < mapWidth; x++) {
-                this.gameMap[y][x] = tileManager.getTile(mapData[y][x]);
+                if(y == 0 || x == 0 || y == mapHeight || x == mapWidth)
+                    this.gameMap[y][x] = tileManager.getTile(1);
+                else
+                    this.gameMap[y][x] = tileManager.getTile(0);
             }
+        }
+        for (int k = 1; k < mapData.length; k++){
+            this.gameMap[mapData[k][2]][mapData[k][1]] = tileManager.getTile(mapData[k][0]);
         }
     }
 

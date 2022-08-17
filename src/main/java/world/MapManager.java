@@ -14,7 +14,7 @@ public class MapManager {
 
     public MapManager(Game game) {
         importTileSet();
-        mapOne = new GameMap(LoadSave.getMapData("maps/","testMap.txt"));
+        mapOne = new GameMap(LoadSave.getMapData("maps/","testGen.txt"));
     }
 
     private void importTileSet() {
