@@ -21,8 +21,8 @@ public class Methods {
 
     //Checks if entity is on ground
     public static boolean isOnGround(Rectangle2D.Float hitbox, GameMap gameMap) {
-        boolean blockLeft = gameMap.isTileSolid(hitbox.x, hitbox.y+hitbox.height+1);
-        boolean blockRight = gameMap.isTileSolid(hitbox.x+hitbox.width, hitbox.y+hitbox.height+1);
+        boolean blockLeft = gameMap.isTileSolid(hitbox.x, hitbox.y + hitbox.height + 1);
+        boolean blockRight = gameMap.isTileSolid(hitbox.x + hitbox.width, hitbox.y + hitbox.height + 1);
         return (blockLeft || blockRight);
 
 
@@ -43,7 +43,7 @@ public class Methods {
     }
 
     public static float getEntityXPosNextToWall(Rectangle2D.Float hitbox, float dx) {
-        int currentTile = (int) (hitbox.x / TILE_SIZE);
+        int currentTile = (int) ((hitbox.x+ (hitbox.width/2)) / TILE_SIZE);
         int tileXPos = currentTile * TILE_SIZE;
         if (dx > 0) {
             //Right Collision

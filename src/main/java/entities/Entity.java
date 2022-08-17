@@ -37,7 +37,6 @@ public abstract class Entity {
     protected Movement movement;
     protected float entityScaling;
 
-
     private GameMap gameMap;
 
     protected float xDrawOffset;
@@ -78,14 +77,13 @@ public abstract class Entity {
 
     public void updatePosition() {
         updateAirborne();
-        movement.updateYPosition();
         movement.updateXPosition();
+        movement.updateYPosition();
 
         moving = movement.getDx() != 0.0 || movement.getDy() != 0.0;
     }
 
     // loads animations from res/player_sprites
-
     void loadAnimations() {
 
         animations = new BufferedImage[30][12];
@@ -106,7 +104,6 @@ public abstract class Entity {
     }
 
     public void render(Graphics g) {
-
         BufferedImage image = animations[currentAction][aniIndex];
         if (movement.getDx() < 0) {
             g.drawImage(image, (int) (hitBox.x - xDrawOffset + (width - 18) * SCALE), (int) (hitBox.y - yDrawOffset), -(int) (width * SCALE), (int) (SCALE * height), null);
@@ -165,20 +162,12 @@ public abstract class Entity {
         this.hitBox.y = y * SCALE;
     }
 
-    public void setDirection(int direction) {
-        this.direction = direction;
-    }
-
     public boolean isMoving() {
         return moving;
     }
 
     public void setMoving(boolean moving) {
         this.moving = moving;
-    }
-
-    public int getDirection() {
-        return direction;
     }
 
     public void setAttacking(boolean attacking) {
@@ -268,11 +257,6 @@ public abstract class Entity {
     public void updateAirborne() {
         Airborne = !isOnGround(hitBox, gameMap);
     }
-
-    public void setAirborne(boolean Airborne) {
-        this.Airborne = Airborne;
-    }
-
 
     public GameMap getGameMap() {
         return gameMap;

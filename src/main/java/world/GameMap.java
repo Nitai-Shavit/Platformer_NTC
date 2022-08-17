@@ -35,7 +35,11 @@ public class GameMap {
     }
 
     public boolean isTileSolid(float x,float y){
-        return gameMap[(int)(y/(TILE_SIZE))][(int)(x/(TILE_SIZE))].isSolid();
+        if((int)(y/(TILE_SIZE)) < 0 || (int)(y/(TILE_SIZE)) > gameMap.length)
+            return false;
+        if((int)(x/(TILE_SIZE)) < 0 || (int)(x/(TILE_SIZE)) > gameMap[0].length)
+            return false;
+            return gameMap[(int)(y/(TILE_SIZE))][(int)(x/(TILE_SIZE))].isSolid();
     }
 
 
