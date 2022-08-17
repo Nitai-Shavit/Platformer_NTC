@@ -25,7 +25,7 @@ public class Movement {
 
     public void updateYPosition() {
         updateYSpeed();
-        if (canMoveHere(entity.getHitBox().x, entity.getHitBox().y + dy, entity.getHitBox().width, entity.getHitBox().height, entity.getLevelData())) {
+        if (canMoveHere(entity.getHitBox().x, entity.getHitBox().y + dy, entity.getHitBox().width, entity.getHitBox().height, entity.getMap())) {
             entity.getHitBox().y += dy;
 
         } else {
@@ -47,12 +47,11 @@ public class Movement {
     public void updateXPosition() {
         if (!entity.isAirborne())
             updateXSpeed();
-        if (canMoveHere(entity.getHitBox().x + dx, entity.getHitBox().y, entity.getHitBox().width, entity.getHitBox().height, entity.getLevelData())) {
+        if (canMoveHere(entity.getHitBox().x + dx, entity.getHitBox().y, entity.getHitBox().width, entity.getHitBox().height, entity.getMap())) {
             entity.getHitBox().x += dx;
         } else {
             entity.getHitBox().x = (getEntityXPosNextToWall(entity.getHitBox(), dx));
         }
-        //System.out.println("Airborne="+entity.isAirborne()+"|can move="+canMoveHere(entity.getHitBox().x + dx, entity.getHitBox().y, entity.getHitBox().width, entity.getHitBox().height, entity.getLevelData()));
     }
 
     public void updateXSpeed() {

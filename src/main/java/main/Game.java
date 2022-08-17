@@ -5,7 +5,8 @@ import entities.Player;
 import gamestates.GameState;
 import gamestates.Menu;
 import gamestates.Playing;
-import managers.LevelManager;
+import world.MapManager;
+import world.TileManager;
 
 import java.awt.Graphics;
 import java.util.ArrayList;
@@ -16,7 +17,7 @@ public class Game implements Runnable {
     private GameWindow gameWindow;
     private GamePanel gamePanel;
     private Thread gameThread;
-    private LevelManager levelManager;
+
 
     private Playing playing;
     private Menu menu;
@@ -28,9 +29,6 @@ public class Game implements Runnable {
     public static final int TILE_SIZE = (int) (TILES_DEFAULT_SIZE * SCALE);
     public static final int GAME_WIDTH = TILES_IN_WIDTH * TILE_SIZE;
     public static final int GAME_HEIGHT = TILES_IN_HEIGHT * TILE_SIZE;
-//    public static final int GAME_WIDTH = 2560;
-//    public static final int GAME_HEIGHT = 1440;
-
 
     public static final int FPS_SET = 60;  // Maximum FPS
     private static final int TPS_SET = 60;    // Update ticks for second
@@ -63,7 +61,7 @@ public class Game implements Runnable {
     private void updateGame() {
         switch (GameState.state) {
             case MENU:
-                    menu.update();
+                menu.update();
                 break;
             case PLAYING:
                 playing.update();

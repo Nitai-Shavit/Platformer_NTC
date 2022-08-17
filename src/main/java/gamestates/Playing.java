@@ -1,9 +1,9 @@
 package gamestates;
 
 import entities.Player;
-import managers.LevelManager;
+import world.MapManager;
 import main.Game;
-import managers.TileManager;
+import world.TileManager;
 
 import java.awt.*;
 import java.awt.event.KeyEvent;
@@ -11,7 +11,7 @@ import java.awt.event.MouseEvent;
 
 public class Playing extends State implements StateMethods {
 
-    private LevelManager levelManager;
+    private MapManager mapManager;
     private Player player;
     private TileManager tileManager;
 
@@ -22,9 +22,9 @@ public class Playing extends State implements StateMethods {
 
     private void initClasses() {
         player = new Player(100, 100, 5, 120, 80, 1.5f);
-        levelManager = new LevelManager(game);
-        tileManager = new TileManager();
-        player.loadLevelData(levelManager.getCurrentLevel());
+        tileManager = new TileManager(game);
+        mapManager = new MapManager(game);
+        player.loadMap(mapManager.getCurrentMap());
     }
 
     public Player getPlayer() {
@@ -40,13 +40,13 @@ public class Playing extends State implements StateMethods {
 //                for (Entity entity : entities) {
 //                    entity.update();
 //                }
-        levelManager.update();
+        mapManager.update();
         player.update();
     }
 
     @Override
     public void draw(Graphics g) {
-        levelManager.draw(g);
+        player.getMap().draw(g);
         player.render(g);
     }
 

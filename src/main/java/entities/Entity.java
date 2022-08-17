@@ -1,8 +1,11 @@
 package entities;
 
 import main.Action;
+import main.Game;
 import main.Movement;
 import utilz.LoadSave;
+import world.GameMap;
+import world.Tile;
 
 import java.awt.*;
 import java.awt.geom.Rectangle2D;
@@ -35,10 +38,10 @@ public abstract class Entity {
     protected float entityScaling;
 
 
-    private int[][] levelData;
+    private GameMap gameMap;
+
     protected float xDrawOffset;
     protected float yDrawOffset;
-
 
     List<Action> actions;
 
@@ -82,6 +85,7 @@ public abstract class Entity {
     }
 
     // loads animations from res/player_sprites
+
     void loadAnimations() {
 
         animations = new BufferedImage[30][12];
@@ -100,7 +104,6 @@ public abstract class Entity {
             }
         }
     }
-
 
     public void render(Graphics g) {
 
@@ -142,8 +145,8 @@ public abstract class Entity {
         aniIndex = 0;
     }
 
-    public void loadLevelData(int[][] levelData) {
-        this.levelData = levelData;
+    public void loadMap(GameMap gameMap) {
+        this.gameMap = gameMap;
     }
 
     public int getX() {
@@ -250,8 +253,8 @@ public abstract class Entity {
         this.down = down;
     }
 
-    public int[][] getLevelData() {
-        return levelData;
+    public GameMap getMap() {
+        return gameMap;
     }
 
     public void setCurrentAction(int currentAction) {
@@ -263,12 +266,20 @@ public abstract class Entity {
     }
 
     public void updateAirborne() {
-        Airborne = !isOnGround(hitBox, levelData);
+        Airborne = !isOnGround(hitBox, gameMap);
     }
 
     public void setAirborne(boolean Airborne) {
         this.Airborne = Airborne;
     }
 
+
+    public GameMap getGameMap() {
+        return gameMap;
+    }
+
+    public void setGameMap(GameMap gameMap) {
+        this.gameMap = gameMap;
+    }
 }
 
