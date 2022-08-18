@@ -25,13 +25,25 @@ public class TileManager {
     }
 
     private void loadAtlas() {
-        atlas = LoadSave.getSpriteAtlas(LoadSave.MAP_ATLAS_DIR, "ForestTileSet.png");
+        atlas = LoadSave.getSpriteAtlas(LoadSave.TILE_ATLAS_DIR, "Tile_1.png");
     }
 
 
     private void createTiles() {
-        tiles.put(0, new Tile(0,getSprite(0,4),false));
-        tiles.put(1, new Tile(1,getSprite(1,1),true));
+        addTile(0,10,false);
+        addTile(1,12,true);
+        addTile(2,1,true);
+    }
+    private void addTile(int id,int spriteIndex,boolean solid){
+        Tile tile = new Tile(id,spriteIndex,solid);
+        tile.setSprite(getSpriteByIndex(spriteIndex));
+        tiles.put(id,tile);
+    }
+
+    private BufferedImage getSpriteByIndex(int spriteIndex){
+        int atlasRowSize = atlas.getWidth()/32;
+        return atlas.getSubimage(32*(spriteIndex%atlasRowSize),32*(spriteIndex/atlasRowSize),32,32);
+
     }
 
     private BufferedImage getSprite(int xSpriteCord, int ySpriteCord) {

@@ -7,7 +7,6 @@ import java.awt.event.MouseEvent;
 
 public class State {
 
-
     protected Game game;
 
     public State(Game game) {

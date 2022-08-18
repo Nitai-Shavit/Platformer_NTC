@@ -98,7 +98,6 @@ public class Movement {
         yMomentum = 0;
         if (entity.isJump() && !entity.isAirborne()) {
             yMomentum += -entity.getJumpStrength();
-            System.out.println("JUMP!");
         }
     }
 

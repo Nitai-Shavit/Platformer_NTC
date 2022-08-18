@@ -6,11 +6,12 @@ public class Tile {
 
     private int tileid;
     private boolean solid;
+    private int spriteIndex;
     private BufferedImage sprite;
 
-    public Tile(int tileid,BufferedImage sprite,boolean solid) {
+    public Tile(int tileid,int spriteIndex,boolean solid) {
         this.tileid = tileid;
-        this.sprite = sprite;
+        this.spriteIndex = spriteIndex;
         this.solid = solid;
     }
 

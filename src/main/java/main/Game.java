@@ -2,13 +2,12 @@ package main;
 
 import entities.Entity;
 import entities.Player;
+import gamestates.Builder;
 import gamestates.GameState;
 import gamestates.Menu;
 import gamestates.Playing;
-import world.MapManager;
-import world.TileManager;
 
-import java.awt.Graphics;
+import java.awt.*;
 import java.util.ArrayList;
 
 
@@ -21,6 +20,7 @@ public class Game implements Runnable {
 
     private Playing playing;
     private Menu menu;
+    private Builder builder;
 
     public static final int TILES_DEFAULT_SIZE = 32;  // Default tile Size
     public static final float SCALE = 1.5f;  // SCALING FACTOR
@@ -50,6 +50,7 @@ public class Game implements Runnable {
     private void initClasses() {
         menu = new Menu(this);
         playing = new Playing(this);
+        builder = new Builder(this);
     }
 
     private void startGameLoop() {
@@ -73,8 +74,6 @@ public class Game implements Runnable {
             default:
                 break;
         }
-
-
     }
 
     public void render(Graphics g) {
@@ -87,7 +86,6 @@ public class Game implements Runnable {
             default:
                 break;
         }
-
     }
 
     public void windowFocusLost() {
@@ -109,10 +107,8 @@ public class Game implements Runnable {
         long currentTime = System.nanoTime();
         long previousTime = currentTime;
 
-
         double deltaUpdate = 0.0;
         double deltaFrame = 0.0;
-
 
         while (true) {
             currentTime = System.nanoTime();
@@ -133,6 +129,7 @@ public class Game implements Runnable {
                 deltaFrame--;
                 frames++;
             }
+
             //FPS & TPS CHECK
             if (System.nanoTime() - lastCheck >= 1000000000) {
                 lastCheck = System.nanoTime();
@@ -140,8 +137,6 @@ public class Game implements Runnable {
                 ticks = 0;
                 frames = 0;
             }
-
-
         }
     }
 
