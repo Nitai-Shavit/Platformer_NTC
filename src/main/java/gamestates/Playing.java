@@ -20,6 +20,7 @@ public class Playing extends State implements StateMethods {
         initClasses();
     }
 
+    // Initializes all needed classes and player.
     private void initClasses() {
         player = new Player(100, 100, 5, 120, 80, 1.5f);
         tileManager = new TileManager(game);
@@ -31,6 +32,7 @@ public class Playing extends State implements StateMethods {
         return player;
     }
 
+
     public void windowFocusLost() {
         player.resetDirBooleans();
     }
@@ -40,7 +42,6 @@ public class Playing extends State implements StateMethods {
 //                for (Entity entity : entities) {
 //                    entity.update();
 //                }
-        mapManager.update();
         player.update();
     }
 

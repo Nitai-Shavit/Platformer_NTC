@@ -10,7 +10,7 @@ import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 
 public class Menu extends State implements StateMethods {
-    private MenuButton[] buttons = new MenuButton[3];
+    private MenuButton[] buttons = new MenuButton[4];
     private BufferedImage bgImage;
     private int menuX, menuY, menuWidth, menuHeight;
 
@@ -20,6 +20,7 @@ public class Menu extends State implements StateMethods {
         loadButtons();
     }
 
+    // Loads the menu_background (not the menu screen background)
     private void loadBG() {
         bgImage = LoadSave.getSpriteAtlas(LoadSave.USER_INTERFACE_DIR, "menu_background.png");
         menuWidth= (int)(bgImage.getWidth() * Game.SCALE);
@@ -29,12 +30,15 @@ public class Menu extends State implements StateMethods {
 
     }
 
+    // Creates all buttons and loads them.
     private void loadButtons() {
         buttons[0] = new MenuButton(Game.GAME_WIDTH / 2, (int) (150 * Game.SCALE), 0, GameState.PLAYING);
         buttons[1] = new MenuButton(Game.GAME_WIDTH / 2, (int) (220 * Game.SCALE), 1, GameState.OPTIONS);
         buttons[2] = new MenuButton(Game.GAME_WIDTH / 2, (int) (290 * Game.SCALE), 2, GameState.QUIT);
+        buttons[3] = new MenuButton(Game.GAME_WIDTH / 2, (int) (360 * Game.SCALE), 3, GameState.BUILDER);
     }
 
+    //Reset All buttons in menu.
     private void resetButtons() {
         for (MenuButton mb : buttons) {
             mb.resetBools();
