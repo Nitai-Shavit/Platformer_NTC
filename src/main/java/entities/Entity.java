@@ -123,7 +123,7 @@ public abstract class Entity {
         drawHitBox(g);
     }
 
-    //NEED TO BE MOVED TO ANIMATION
+    // TODO: NEED TO BE MOVED TO ANIMATION
     private void setAnimation() {
         int startAni = currentAction;
         currentAction = (moving) ? RUN : IDLE;

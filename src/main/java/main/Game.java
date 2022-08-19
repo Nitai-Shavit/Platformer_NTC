@@ -10,6 +10,8 @@ import gamestates.Playing;
 import java.awt.*;
 import java.util.ArrayList;
 
+import static java.lang.Thread.sleep;
+
 
 public class Game implements Runnable {
 
@@ -136,6 +138,12 @@ public class Game implements Runnable {
                 System.out.println("FPS: " + frames + "| TPS:" + ticks);
                 ticks = 0;
                 frames = 0;
+            }
+
+            try {
+                sleep((long) ((timePerUpdate - (System.nanoTime() - currentTime)) / 10000000));
+            } catch (InterruptedException e) {
+                e.printStackTrace();
             }
         }
     }
