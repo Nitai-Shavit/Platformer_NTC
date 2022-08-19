@@ -1,6 +1,8 @@
 package world;
 
 import java.awt.*;
+import java.util.Map;
+import java.util.Objects;
 
 import static main.Game.*;
 
@@ -8,14 +10,15 @@ public class GameMap {
     private Tile[][] gameMap;
     private TileManager tileManager;
 
-    public GameMap(int[][] mapData) {
+    public GameMap(Map<String,int[][]> mapData) {
         this.tileManager = tileManager;
         readGameData(mapData);
     }
 
-    private void readGameData(int[][] mapData) {
-        int mapWidth = mapData[0][0];
-        int mapHeight = mapData[0][1];
+
+    private void readGameData(Map<String, int[][]> mapData) {
+        int mapWidth = mapData.get("size")[0][0];
+        int mapHeight = mapData.get("size")[0][1];
         this.gameMap = new Tile[mapHeight][mapWidth];
         for (int y = 0; y < mapHeight; y++) {
             for (int x = 0; x < mapWidth; x++) {
@@ -25,8 +28,12 @@ public class GameMap {
                     this.gameMap[y][x] = tileManager.getTile(0);
             }
         }
-        for (int k = 1; k < mapData.length; k++) {
-            this.gameMap[mapData[k][2]][mapData[k][1]] = tileManager.getTile(mapData[k][0]);
+            for (Map.Entry<String, int[][]> entry : mapData.entrySet()) {
+                if(entry.getKey() == "size")
+                    continue;
+                for(int k = 0; k < entry.getValue().length; k++)
+                    this.gameMap[entry.getValue()[k][0]][entry.getValue()[k][1]] = tileManager.getTile(Integer.parseInt(entry.getKey()));
+
         }
     }
 

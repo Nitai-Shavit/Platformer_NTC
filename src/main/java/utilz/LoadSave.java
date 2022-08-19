@@ -11,6 +11,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Paths;
+import java.util.HashMap;
 import java.util.Map;
 
 
@@ -55,6 +57,30 @@ public class LoadSave {
         int[][] tiles = tilesToInt(info.get("tiles").toString());
         tiles[0] = size;
         return tiles;
+    }
+    public static Map<String,int[][]> getMapData (){
+        ObjectMapper mapper = new ObjectMapper();
+        try {
+            Map<?, ?> map;
+
+            // create object mapper instance
+
+            // convert JSON file to map
+            map = mapper.readValue(LoadSave.class.getClassLoader().getResourceAsStream("maps/jsonTest.json"), Map.class);
+            // print map entries
+            for (Map.Entry<?, ?> entry : map.entrySet()) {
+                System.out.println(entry.getKey() + "=" + entry.getValue());
+         }
+
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+        Map<String, int[][]> map = new HashMap<>();
+        int [][] size = {{40,22}};
+        int [][] test = {{10,10},{10,11},{11,10},{11,11}};
+        map.put("size", size);
+        map.put("1", test);
+        return map;
     }
 
     public static String readJson(String filePath, String fileName)
