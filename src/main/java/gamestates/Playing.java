@@ -1,8 +1,8 @@
 package gamestates;
 
 import entities.Player;
-import world.MapManager;
 import main.Game;
+import world.MapManager;
 import world.TileManager;
 
 import java.awt.*;
@@ -87,7 +87,6 @@ public class Playing extends State implements StateMethods {
 
     public void keyReleased(KeyEvent e) {
         switch (e.getKeyCode()) {
-
             case KeyEvent.VK_A:
                 player.setLeft(false);
                 break;
@@ -97,7 +96,6 @@ public class Playing extends State implements StateMethods {
             case KeyEvent.VK_SPACE:
                 player.setJump(false);
                 break;
-
         }
     }
 }

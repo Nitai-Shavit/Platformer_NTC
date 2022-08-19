@@ -3,14 +3,15 @@ package main;
 import inputs.KeyboardInputs;
 import inputs.MouseInputs;
 
-import javax.swing.JPanel;
+import javax.swing.*;
 import java.awt.*;
 
-import static main.Game.*;
+import static main.Game.GAME_HEIGHT;
+import static main.Game.GAME_WIDTH;
 
 public class GamePanel extends JPanel {
-    private MouseInputs mouseInputs;
-    private Game game;
+    private final MouseInputs mouseInputs;
+    private final Game game;
 
 
     public GamePanel(Game game) {

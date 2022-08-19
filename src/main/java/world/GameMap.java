@@ -1,39 +1,39 @@
 package world;
 
+import utilz.saveSerilizer.SaveData;
+import utilz.saveSerilizer.Size;
+import utilz.saveSerilizer.TileAttr;
+
 import java.awt.*;
 import java.util.Map;
-import java.util.Objects;
 
 import static main.Game.*;
 
 public class GameMap {
     private Tile[][] gameMap;
-    private TileManager tileManager;
 
-    public GameMap(Map<String,int[][]> mapData) {
-        this.tileManager = tileManager;
+    public GameMap(SaveData mapData) {
         readGameData(mapData);
     }
 
 
-    private void readGameData(Map<String, int[][]> mapData) {
-        int mapWidth = mapData.get("size")[0][0];
-        int mapHeight = mapData.get("size")[0][1];
-        this.gameMap = new Tile[mapHeight][mapWidth];
-        for (int y = 0; y < mapHeight; y++) {
-            for (int x = 0; x < mapWidth; x++) {
-                if (y == 0 || x == 0 || y == mapHeight - 1 || x == mapWidth - 1)
-                    this.gameMap[y][x] = tileManager.getTile(1);
+    private void readGameData(SaveData mapData) {
+        Size size = mapData.getSize();
+        this.gameMap = new Tile[size.height][size.width];
+        for (int y = 0; y < size.height; y++) {
+            for (int x = 0; x < size.width; x++) {
+                if (y == 0 || x == 0 || y == size.height - 1 || x == size.width - 1)
+                    this.gameMap[y][x] = TileManager.getTile(1);
                 else
-                    this.gameMap[y][x] = tileManager.getTile(0);
+                    this.gameMap[y][x] = TileManager.getTile(0);
             }
         }
-            for (Map.Entry<String, int[][]> entry : mapData.entrySet()) {
-                if(entry.getKey() == "size")
-                    continue;
-                for(int k = 0; k < entry.getValue().length; k++)
-                    this.gameMap[entry.getValue()[k][0]][entry.getValue()[k][1]] = tileManager.getTile(Integer.parseInt(entry.getKey()));
-
+        for (Map.Entry<String, TileAttr> entry : mapData.getTilesMap().entrySet()) {
+            if (entry.getKey().equals("size"))
+                continue;
+            entry.getValue().getLocations().forEach((point) -> {
+                this.gameMap[point.y][point.x] = TileManager.getTile(entry.getValue().getTileId());
+            });
         }
     }
 

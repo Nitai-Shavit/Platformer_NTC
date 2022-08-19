@@ -7,11 +7,11 @@ import java.awt.image.BufferedImage;
 
 public class MapManager {
     private BufferedImage[] map_sprite;
-    private GameMap mapOne;
+    private final GameMap mapOne;
 
     public MapManager(Game game) {
         importTileSet();
-        mapOne = new GameMap(LoadSave.getMapData());
+        mapOne = new GameMap(LoadSave.getMapData("maps/","jsonTest.json"));
     }
 
     private void importTileSet() {

@@ -1,8 +1,8 @@
 package main;
 
-public class PlayerAction extends Action{
+public class PlayerAction extends Action {
 
-    public PlayerAction(){
+    public PlayerAction() {
 
 
     }

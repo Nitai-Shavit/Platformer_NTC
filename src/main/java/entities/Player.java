@@ -1,7 +1,7 @@
 package entities;
 
 import static main.Game.SCALE;
-import static utilz.Constants.PlayerConstants.*;
+import static utilz.Constants.PlayerConstants.IDLE;
 
 
 public class Player extends Entity {
@@ -9,7 +9,7 @@ public class Player extends Entity {
     // CONSTRUCTOR
     public Player(int x, int y, int mass, int width, int height, float entityScaling) {
 
-        super(x, y, mass, width, height,entityScaling);
+        super(x, y, mass, width, height, entityScaling);
         xDrawOffset = (int) (entityScaling * 45 * SCALE);
         yDrawOffset = (int) (entityScaling * 42 * SCALE);
         this.currentAction = IDLE;

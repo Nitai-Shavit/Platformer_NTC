@@ -1,22 +1,19 @@
 package main;
 
-import entities.Entity;
-import entities.Player;
 import gamestates.Builder;
 import gamestates.GameState;
 import gamestates.Menu;
 import gamestates.Playing;
 
 import java.awt.*;
-import java.util.ArrayList;
 
 import static java.lang.Thread.sleep;
 
 
 public class Game implements Runnable {
 
-    private GameWindow gameWindow;
-    private GamePanel gamePanel;
+    private final GameWindow gameWindow;
+    private final GamePanel gamePanel;
     private Thread gameThread;
 
 
@@ -35,16 +32,11 @@ public class Game implements Runnable {
     public static final int FPS_SET = 60;  // Maximum FPS
     private static final int TPS_SET = 60;    // Update ticks for second
 
-    private ArrayList<Entity> entities;
-    private Player player;
-
     public Game() {
         initClasses();
         gamePanel = new GamePanel(this);
         gameWindow = new GameWindow(gamePanel);
         gamePanel.requestFocus();
-        entities = new ArrayList<>();
-        entities.add(player);
 
         startGameLoop();
     }
@@ -58,7 +50,6 @@ public class Game implements Runnable {
     private void startGameLoop() {
         gameThread = new Thread(this);
         gameThread.start();
-
     }
 
     private void updateGame() {
@@ -141,7 +132,7 @@ public class Game implements Runnable {
             }
 
             try {
-                sleep((long) ((timePerUpdate - (System.nanoTime() - currentTime)) / 10000000));
+                Thread.sleep((long) ((timePerUpdate - (System.nanoTime() - currentTime)) / 10000000));
             } catch (InterruptedException e) {
                 e.printStackTrace();
             }
