@@ -1,16 +1,16 @@
 package inputs;
 
-import java.awt.event.KeyEvent;
-import java.awt.event.KeyListener;
-
 import gamestates.GameState;
 import main.GamePanel;
+
+import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
 
 
 public class KeyboardInputs implements KeyListener {
 
 
-    private GamePanel gamePanel;
+    private final GamePanel gamePanel;
 
     public KeyboardInputs(GamePanel gamePanel) {
         this.gamePanel = gamePanel;
@@ -22,7 +22,7 @@ public class KeyboardInputs implements KeyListener {
 
     @Override
     public void keyReleased(KeyEvent e) {
-        switch (GameState.state){
+        switch (GameState.state) {
             case MENU:
                 gamePanel.getGame().getMenu().keyReleased(e);
                 break;
@@ -36,7 +36,7 @@ public class KeyboardInputs implements KeyListener {
 
     @Override
     public void keyPressed(KeyEvent e) {
-        switch (GameState.state){
+        switch (GameState.state) {
             case MENU:
                 gamePanel.getGame().getMenu().keyPressed(e);
                 break;

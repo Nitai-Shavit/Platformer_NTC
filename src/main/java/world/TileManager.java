@@ -9,9 +9,9 @@ import java.util.HashMap;
 
 public class TileManager {
     public BufferedImage atlas;
-    public static HashMap<Integer, Tile> tiles = new HashMap<Integer, Tile>();
+    public static HashMap<Integer, Tile> tiles = new HashMap<>();
     private String spriteAtlasPath;
-    private Game game;
+    private final Game game;
 
 
     public TileManager(Game game) {
@@ -30,19 +30,20 @@ public class TileManager {
 
 
     private void createTiles() {
-        addTile(0,10,false);
-        addTile(1,12,true);
-        addTile(2,1,true);
-    }
-    private void addTile(int id,int spriteIndex,boolean solid){
-        Tile tile = new Tile(id,spriteIndex,solid);
-        tile.setSprite(getSpriteByIndex(spriteIndex));
-        tiles.put(id,tile);
+        addTile(0, 10, false);
+        addTile(1, 12, true);
+        addTile(2, 1, true);
     }
 
-    private BufferedImage getSpriteByIndex(int spriteIndex){
-        int atlasRowSize = atlas.getWidth()/32;
-        return atlas.getSubimage(32*(spriteIndex%atlasRowSize),32*(spriteIndex/atlasRowSize),32,32);
+    private void addTile(int id, int spriteIndex, boolean solid) {
+        Tile tile = new Tile(id, spriteIndex, solid);
+        tile.setSprite(getSpriteByIndex(spriteIndex));
+        tiles.put(id, tile);
+    }
+
+    private BufferedImage getSpriteByIndex(int spriteIndex) {
+        int atlasRowSize = atlas.getWidth() / 32;
+        return atlas.getSubimage(32 * (spriteIndex % atlasRowSize), 32 * (spriteIndex / atlasRowSize), 32, 32);
 
     }
 

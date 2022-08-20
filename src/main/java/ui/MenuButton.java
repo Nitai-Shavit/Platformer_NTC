@@ -10,11 +10,14 @@ import static utilz.Constants.UI.MainMenu.Buttons.*;
 
 public class MenuButton {
 
-    private int x, y, rowIndex,index;
-    private int xOffsetCenter = B_WIDTH/2;
-    private GameState state;
+    private final int x;
+    private final int y;
+    private final int rowIndex;
+    private int index;
+    private final int xOffsetCenter = B_WIDTH / 2;
+    private final GameState state;
     private BufferedImage[] images;
-    private boolean mouseOver,mousePressed;
+    private boolean mouseOver, mousePressed;
     private Rectangle bounds;
 
     public MenuButton(int x, int y, int rowIndex, GameState state) {
@@ -24,12 +27,11 @@ public class MenuButton {
         this.state = state;
         loadImages();
         initBounds();
-
     }
 
 
     private void initBounds() {
-        bounds = new Rectangle(x-xOffsetCenter,y,B_WIDTH,B_HEIGHT);
+        bounds = new Rectangle(x - xOffsetCenter, y, B_WIDTH, B_HEIGHT);
     }
 
     private void loadImages() {
@@ -39,24 +41,25 @@ public class MenuButton {
             images[i] = temp.getSubimage(i * B_WIDTH_DEFAULT, rowIndex * B_HEIGHT_DEFAULT, B_WIDTH_DEFAULT, B_HEIGHT_DEFAULT);
         }
     }
-    public void resetBools(){
+
+    public void resetBools() {
         mouseOver = false;
         mousePressed = false;
     }
 
-    public void applyGamestate(){
+    public void applyGamestate() {
         GameState.state = state;
     }
 
-    public void draw(Graphics g){
-        g.drawImage(images[index],x-xOffsetCenter,y,B_WIDTH,B_HEIGHT,null);
+    public void draw(Graphics g) {
+        g.drawImage(images[index], x - xOffsetCenter, y, B_WIDTH, B_HEIGHT, null);
 
     }
 
-    public void update(){
+    public void update() {
         index = 0;
-        if(mouseOver)
-            index=1;
+        if (mouseOver)
+            index = 1;
         if (mousePressed)
             index = 2;
     }

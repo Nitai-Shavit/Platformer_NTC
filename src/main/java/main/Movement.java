@@ -6,13 +6,15 @@ import static utilz.Constants.WorldConstants.*;
 import static utilz.Methods.*;
 
 public class Movement {
-    private Entity entity;
+    private final Entity entity;
     private float xForce;
     private float yForce;
     private float xMomentum;
     private float yMomentum;
-    private float dx, d2x;
-    private float dy, d2y;
+    private float dx;
+    private final float d2x;
+    private float dy;
+    private final float d2y;
 
     public Movement(Entity entity) {
         this.entity = entity;
@@ -28,6 +30,7 @@ public class Movement {
             entity.getHitBox().y += dy;
         } else {
             //Collision
+            //TODO: do something about this
             if (dy >= 0) {
                 //Falling
 //                System.out.println("Ouch my Legs");

@@ -6,7 +6,7 @@ import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 
-public class Builder extends State implements StateMethods{
+public class Builder extends State implements StateMethods {
 
     public Builder(Game game) {
         super(game);

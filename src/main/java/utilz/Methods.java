@@ -5,7 +5,7 @@ import world.GameMap;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 
-import static main.Game.*;
+import static main.Game.TILE_SIZE;
 
 public class Methods {
     public static boolean canMoveHere(float x, float y, float width, float height, GameMap gameMap) {
@@ -14,8 +14,7 @@ public class Methods {
                 if (!gameMap.isTileSolid(x, y + height))
                     if (!gameMap.isTileSolid(x + width, y))
                         if (!gameMap.isTileSolid(x + width, y + height / 2))
-                            if (!gameMap.isTileSolid(x + width, y + height))
-                                return true;
+                            return !gameMap.isTileSolid(x + width, y + height);
         return false;
     }
 
@@ -43,7 +42,7 @@ public class Methods {
     }
 
     public static float getEntityXPosNextToWall(Rectangle2D.Float hitbox, float dx) {
-        int currentTile = (int) ((hitbox.x+ (hitbox.width/2)) / TILE_SIZE);
+        int currentTile = (int) ((hitbox.x + (hitbox.width / 2)) / TILE_SIZE);
         int tileXPos = currentTile * TILE_SIZE;
         if (dx > 0) {
             //Right Collision

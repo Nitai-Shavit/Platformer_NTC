@@ -4,41 +4,48 @@ import main.Game;
 import ui.MenuButton;
 import utilz.LoadSave;
 
-import java.awt.Graphics;
+import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 
 public class Menu extends State implements StateMethods {
-    private MenuButton[] buttons = new MenuButton[4];
+    public static final int BUTTON_MARGIN = 150;
+    public static final int BUTTON_DISTANCE = 70;
+    private final int MENU_MARGIN = 45;
+    private final MenuButton[] buttons = new MenuButton[4];
     private BufferedImage bgImage;
     private int menuX, menuY, menuWidth, menuHeight;
-
+    private GameState[] gameStatesMenuOrder = {GameState.PLAYING,GameState.OPTIONS,GameState.BUILDER,GameState.QUIT};
     public Menu(Game game) {
         super(game);
-        loadBG();
+        loadBackground();
         loadButtons();
     }
 
-    // Loads the menu_background (not the menu screen background)
-    private void loadBG() {
+    /**
+     * Loads the menu_background.png (not the menu screen background)
+     */
+    private void loadBackground() {
         bgImage = LoadSave.getSpriteAtlas(LoadSave.USER_INTERFACE_DIR, "menu_background.png");
-        menuWidth= (int)(bgImage.getWidth() * Game.SCALE);
-        menuHeight= (int)(bgImage.getHeight() * Game.SCALE);
-        menuX = Game.GAME_WIDTH/2 - menuWidth/2;
-        menuY = (int) (45 * Game.SCALE);
-
+        menuWidth = (int) (bgImage.getWidth() * Game.SCALE);
+        menuHeight = (int) (bgImage.getHeight() * Game.SCALE);
+        menuX = Game.GAME_WIDTH / 2 - menuWidth / 2;
+        menuY = (int) (MENU_MARGIN * Game.SCALE);
     }
 
-    // Creates all buttons and loads them.
+    /**
+     * Creates all buttons and loads them.
+     */
     private void loadButtons() {
-        buttons[0] = new MenuButton(Game.GAME_WIDTH / 2, (int) (150 * Game.SCALE), 0, GameState.PLAYING);
-        buttons[1] = new MenuButton(Game.GAME_WIDTH / 2, (int) (220 * Game.SCALE), 1, GameState.OPTIONS);
-        buttons[2] = new MenuButton(Game.GAME_WIDTH / 2, (int) (290 * Game.SCALE), 2, GameState.QUIT);
-        buttons[3] = new MenuButton(Game.GAME_WIDTH / 2, (int) (360 * Game.SCALE), 3, GameState.BUILDER);
+        for (int i = 0; i < gameStatesMenuOrder.length; i++) {
+            buttons[i] = new MenuButton(Game.GAME_WIDTH / 2, (int) ((BUTTON_MARGIN + BUTTON_DISTANCE * i) * Game.SCALE), GameState.getMenuTextureContextIndex(gameStatesMenuOrder[i]), gameStatesMenuOrder[i]);
+        }
     }
 
-    //Reset All buttons in menu.
+    /**
+     * Reset All buttons in menu.
+     */
     private void resetButtons() {
         for (MenuButton mb : buttons) {
             mb.resetBools();
@@ -54,7 +61,7 @@ public class Menu extends State implements StateMethods {
 
     @Override
     public void draw(Graphics g) {
-        g.drawImage(bgImage,menuX,menuY,menuWidth,menuHeight,null);
+        g.drawImage(bgImage, menuX, menuY, menuWidth, menuHeight, null);
         for (MenuButton mb : buttons) {
             mb.draw(g);
         }
