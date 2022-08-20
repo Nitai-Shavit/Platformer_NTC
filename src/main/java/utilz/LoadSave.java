@@ -1,7 +1,7 @@
 package utilz;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import utilz.saveSerilizer.SaveData;
+import utilz.saveSerilizer.MapData;
 import utilz.saveSerilizer.TileAttr;
 
 import javax.imageio.ImageIO;
@@ -36,14 +36,14 @@ public class LoadSave {
         return img;
     }
 
-    public static SaveData getMapData(String filepath, String filename) {
+    public static MapData getMapData(String filepath, String filename) {
         ObjectMapper mapper = new ObjectMapper();
-        SaveData map = new SaveData();
+        MapData map = new MapData();
         try {
             // convert JSON file to map
-            map = mapper.readValue(LoadSave.class.getClassLoader().getResourceAsStream(filepath.concat(filename)), SaveData.class);
+            map = mapper.readValue(LoadSave.class.getClassLoader().getResourceAsStream(filepath.concat(filename)), MapData.class);
             // print map entries
-            for (Map.Entry<String, TileAttr> entry : map.getTilesMap().entrySet()) {
+            for (Map.Entry<String, TileAttr> entry : map.tilesMap.entrySet()) {
                 System.out.println(entry.getKey() + "=" + entry.getValue());
             }
         } catch (Exception ex) {

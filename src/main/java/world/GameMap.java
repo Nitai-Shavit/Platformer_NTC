@@ -1,6 +1,6 @@
 package world;
 
-import utilz.saveSerilizer.SaveData;
+import utilz.saveSerilizer.MapData;
 import utilz.saveSerilizer.Size;
 import utilz.saveSerilizer.TileAttr;
 
@@ -12,13 +12,13 @@ import static main.Game.*;
 public class GameMap {
     private Tile[][] gameMap;
 
-    public GameMap(SaveData mapData) {
+    public GameMap(MapData mapData) {
         readGameData(mapData);
     }
 
 
-    private void readGameData(SaveData mapData) {
-        Size size = mapData.getSize();
+    private void readGameData(MapData mapData) {
+        Size size = mapData.size;
         this.gameMap = new Tile[size.height][size.width];
         for (int y = 0; y < size.height; y++) {
             for (int x = 0; x < size.width; x++) {
@@ -28,7 +28,7 @@ public class GameMap {
                     this.gameMap[y][x] = TileManager.getTile(0);
             }
         }
-        for (Map.Entry<String, TileAttr> entry : mapData.getTilesMap().entrySet()) {
+        for (Map.Entry<String, TileAttr> entry : mapData.tilesMap.entrySet()) {
             if (entry.getKey().equals("size"))
                 continue;
             entry.getValue().getLocations().forEach((point) -> {
