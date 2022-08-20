@@ -2,6 +2,8 @@ package gamestates;
 
 import entities.Player;
 import main.Game;
+import utilz.Methods;
+import world.GameMap;
 import world.MapManager;
 import world.TileManager;
 
@@ -14,6 +16,9 @@ public class Playing extends State implements StateMethods {
     private MapManager mapManager;
     private Player player;
     private TileManager tileManager;
+    private int xMapOffset, yMapOffset;
+    private GameMap currentMap;
+
 
     public Playing(Game game) {
         super(game);
@@ -22,10 +27,10 @@ public class Playing extends State implements StateMethods {
 
     // Initializes all needed classes and player.
     private void initClasses() {
-        player = new Player(100, 100, 5, 120, 80, 1.5f);
         tileManager = new TileManager(game);
         mapManager = new MapManager(game);
-        player.loadMap(mapManager.getCurrentMap());
+        player = new Player(100, 100, 5, 120, 80, 1.5f);
+        currentMap = MapManager.getMapbyId(0);
     }
 
     public Player getPlayer() {
@@ -43,12 +48,16 @@ public class Playing extends State implements StateMethods {
 //                    entity.update();
 //                }
         player.update();
+
     }
+
+
 
     @Override
     public void draw(Graphics g) {
-        player.getMap().draw(g);
-        player.render(g);
+        Methods.checkCloseToBorder(player,this);
+        currentMap.draw(g,xMapOffset,yMapOffset);
+        player.render(g,xMapOffset,yMapOffset);
     }
 
     public void mouseClicked(MouseEvent e) {
@@ -97,5 +106,29 @@ public class Playing extends State implements StateMethods {
                 player.setJump(false);
                 break;
         }
+    }
+
+    public int getXMapOffset() {
+        return xMapOffset;
+    }
+
+    public int getYMapOffset() {
+        return yMapOffset;
+    }
+
+    public void addXMapOffset(int addedValue) {
+        this.xMapOffset += addedValue;
+    }
+
+    public void addYMapOffset(int addedValue) {
+        this.yMapOffset += addedValue;
+    }
+
+    public GameMap getCurrentMap() {
+        return currentMap;
+    }
+
+    public void setCurrentMap(GameMap currentMap) {
+        this.currentMap = currentMap;
     }
 }

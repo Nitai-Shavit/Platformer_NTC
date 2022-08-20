@@ -1,14 +1,17 @@
 package utilz;
 
+import entities.Player;
+import gamestates.Playing;
 import world.GameMap;
+import world.MapManager;
 
 import java.awt.geom.Rectangle2D;
-import java.awt.image.BufferedImage;
 
 import static main.Game.TILE_SIZE;
 
 public class Methods {
-    public static boolean canMoveHere(float x, float y, float width, float height, GameMap gameMap) {
+    public static boolean canMoveHere(float x, float y, float width, float height, int mapid) {
+        GameMap gameMap = MapManager.getMapbyId(mapid);
         if (!gameMap.isTileSolid(x, y))
             if (!gameMap.isTileSolid(x, y + height / 2))
                 if (!gameMap.isTileSolid(x, y + height))
@@ -19,13 +22,13 @@ public class Methods {
     }
 
     //Checks if entity is on ground
-    public static boolean isOnGround(Rectangle2D.Float hitbox, GameMap gameMap) {
+    public static boolean isOnGround(Rectangle2D.Float hitbox, int mapid) {
+        GameMap gameMap = MapManager.getMapbyId(mapid);
         boolean blockLeft = gameMap.isTileSolid(hitbox.x, hitbox.y + hitbox.height + 1);
         boolean blockRight = gameMap.isTileSolid(hitbox.x + hitbox.width, hitbox.y + hitbox.height + 1);
         return (blockLeft || blockRight);
-
-
     }
+
 
     public static float getEntityYposRoofFloor(Rectangle2D.Float hitbox, float dy) {
         int currentTile = (int) ((hitbox.y) / TILE_SIZE);
@@ -41,6 +44,32 @@ public class Methods {
 
     }
 
+    public static void checkCloseToBorder(Player player, Playing playing) {
+        int playerX = (int) (player.getHitBox().getX());
+        int diffX = playerX - playing.getXMapOffset();
+        if (diffX > Constants.MapConstants.RIGHT_BORDER) {
+            playing.addXMapOffset(diffX - Constants.MapConstants.RIGHT_BORDER);
+        } else if (diffX < Constants.MapConstants.LEFT_BORDER) {
+            playing.addXMapOffset(diffX - Constants.MapConstants.LEFT_BORDER);
+        }
+        if (playing.getXMapOffset() > playing.getCurrentMap().getMaxMapOffsetX()) {
+            playing.addXMapOffset(playing.getCurrentMap().getMaxMapOffsetX() - playing.getXMapOffset());
+        } else if (playing.getXMapOffset() < 0) {
+            playing.addXMapOffset(-playing.getXMapOffset());
+        }
+
+        int playerY = (int) (player.getHitBox().getX());
+        int diffY = playerY - playing.getYMapOffset();
+        if (diffY > Constants.MapConstants.BOTTOM_BORDER)
+            playing.addYMapOffset(diffY - Constants.MapConstants.BOTTOM_BORDER);
+        else if (diffY < Constants.MapConstants.TOP_BORDER)
+            playing.addYMapOffset(diffY - Constants.MapConstants.BOTTOM_BORDER);
+        if (playing.getYMapOffset() > playing.getCurrentMap().getMaxMapOffsetY())
+            playing.addYMapOffset(playing.getCurrentMap().getMaxMapOffsetY() - playing.getYMapOffset());
+        else if (playing.getYMapOffset() < 0)
+            playing.addYMapOffset(-playing.getYMapOffset());
+    }
+
     public static float getEntityXPosNextToWall(Rectangle2D.Float hitbox, float dx) {
         int currentTile = (int) ((hitbox.x + (hitbox.width / 2)) / TILE_SIZE);
         int tileXPos = currentTile * TILE_SIZE;
@@ -54,18 +83,8 @@ public class Methods {
         }
     }
 
-
     public static int bool2int(boolean bool) {
         return bool ? 1 : 0;
-    }
-
-    public static void flip(BufferedImage image) {
-        for (int i = 0; i < image.getWidth(); i++)
-            for (int j = 0; j < image.getHeight() / 2; j++) {
-                int tmp = image.getRGB(i, j);
-                image.setRGB(i, j, image.getRGB(i, image.getHeight() - j - 1));
-                image.setRGB(i, image.getHeight() - j - 1, tmp);
-            }
     }
 
 }

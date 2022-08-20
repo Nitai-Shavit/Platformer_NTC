@@ -34,9 +34,7 @@ public abstract class Entity {
     protected Movement movement; // Utility class handles all movement.
     protected float entityScaling; // Scales how big the entity is , including hitbox.
     private boolean facingLeft = false; // if character last faced left or right (Visual).
-
-    private GameMap gameMap; // gamemap data of current map.
-
+    private int mapid; //Mapid of entity's current map.
 
     List<Action> actions;
 
@@ -51,10 +49,10 @@ public abstract class Entity {
     }
 
     // Debug function, draws entity's hitbox.
-    protected void drawHitBox(Graphics g) {
+    protected void drawHitBox(Graphics g, int xMapOffset, int yMapOffset) {
         //Debug HitBox
         g.setColor(Color.red);
-        g.drawRect((int) hitBox.x, (int) hitBox.y, (int) hitBox.width, (int) hitBox.height);
+        g.drawRect((int) hitBox.x - xMapOffset, (int) hitBox.y - yMapOffset, (int) hitBox.width, (int) hitBox.height);
     }
 
     //Initializes entity's hitbox.
@@ -78,7 +76,9 @@ public abstract class Entity {
         moving = movement.getDx() != 0.0 || movement.getDy() != 0.0;
     }
 
-    // loads animations from res/player_sprites
+    /**
+     * loads animations from res/player_sprites
+     */
     void loadAnimations() {
 
         animations = new BufferedImage[30][12];
@@ -98,7 +98,9 @@ public abstract class Entity {
         }
     }
 
-    //Resets all movement directions.
+    /**
+     * Resets all movement directions.
+     */
     public void resetDirBooleans() {
         left = false;
         right = false;
@@ -106,8 +108,13 @@ public abstract class Entity {
         jump = false;
     }
 
-    // renders/draws anything related to the entity.
-    public void render(Graphics g) {
+    /**
+     * renders/draws anything related to the entity.
+     * @param g
+     * @param xMapOffset
+     * @param yMapOffset
+     */
+    public void render(Graphics g, int xMapOffset, int yMapOffset) {
         BufferedImage image = animations[currentAction][aniIndex];
 
         if (movement.getDx() < 0)
@@ -116,14 +123,14 @@ public abstract class Entity {
             facingLeft = false;
         }
         if (facingLeft) {
-            g.drawImage(image, (int) (hitBox.x - xDrawOffset + (width - 18) * SCALE), (int) (hitBox.y - yDrawOffset), -(int) (width * SCALE), (int) (SCALE * height), null);
+            g.drawImage(image, (int) (hitBox.x - xDrawOffset + (width - 18) * SCALE) - xMapOffset, (int) (hitBox.y - yDrawOffset) - yMapOffset, -(int) (width * SCALE), (int) (SCALE * height), null);
         } else
-            g.drawImage(image, (int) (hitBox.x - xDrawOffset), (int) (hitBox.y - yDrawOffset), (int) (width * SCALE), (int) (SCALE * height), null);
+            g.drawImage(image, (int) (hitBox.x - xDrawOffset) - xMapOffset, (int) (hitBox.y - yDrawOffset) - yMapOffset, (int) (width * SCALE), (int) (SCALE * height), null);
 
-        drawHitBox(g);
+        drawHitBox(g, xMapOffset, yMapOffset);
     }
-
     // TODO: NEED TO BE MOVED TO ANIMATION
+
     private void setAnimation() {
         int startAni = currentAction;
         currentAction = (moving) ? RUN : IDLE;
@@ -152,14 +159,10 @@ public abstract class Entity {
         aniTick = 0;
         aniIndex = 0;
     }
+
     // END OF NEEDED TO BE MOVED TO ANIMATION
 
-    public void loadMap(GameMap gameMap) {
-        this.gameMap = gameMap;
-    }
-
     // Setters
-
     public void setX(float x) {
         this.hitBox.x = x * SCALE;
     }
@@ -200,14 +203,19 @@ public abstract class Entity {
         return Airborne;
     }
 
+    /**
+     * Updates entity's airborne status according to if entity is on ground.
+     *
+     * @param hitbox
+     * @param mapid
+     */
     public void updateAirborne() {
-        Airborne = !isOnGround(hitBox, gameMap);
+        Airborne = !isOnGround(hitBox, mapid);
     }
 
-    public void setGameMap(GameMap gameMap) {
-        this.gameMap = gameMap;
+    public void setMapid(int mapid) {
+        this.mapid = mapid;
     }
-
 
     //  Getters
     public int getCurrentAction() {
@@ -216,10 +224,6 @@ public abstract class Entity {
 
     public Rectangle2D.Float getHitBox() {
         return hitBox;
-    }
-
-    public GameMap getMap() {
-        return gameMap;
     }
 
     public boolean isLeft() {
@@ -265,5 +269,10 @@ public abstract class Entity {
     public int getY() {
         return this.y;
     }
+
+    public int getMapid() {
+        return mapid;
+    }
+
 }
 

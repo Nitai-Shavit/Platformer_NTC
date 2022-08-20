@@ -7,8 +7,6 @@ import gamestates.Playing;
 
 import java.awt.*;
 
-import static java.lang.Thread.sleep;
-
 
 public class Game implements Runnable {
 
@@ -37,7 +35,6 @@ public class Game implements Runnable {
         gamePanel = new GamePanel(this);
         gameWindow = new GameWindow(gamePanel);
         gamePanel.requestFocus();
-
         startGameLoop();
     }
 
