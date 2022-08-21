@@ -57,13 +57,13 @@ public class GameMap {
     }
 
 
-    public void draw(Graphics g,int xMapOffset,int yMapOffset) {
+    public void draw(Graphics g, int xMapOffset, int yMapOffset) {
         g.setColor(Color.darkGray);
         for (int yTile = 0; yTile < gameMap.length; yTile++) {
             for (int xTile = 0; xTile < gameMap[0].length; xTile++) {
-                g.drawImage(gameMap[yTile][xTile].getSprite(), TILE_SIZE * xTile - xMapOffset, TILE_SIZE * yTile, TILE_SIZE, TILE_SIZE, null);
+                g.drawImage(gameMap[yTile][xTile].getSprite(), TILE_SIZE * xTile - xMapOffset, TILE_SIZE * yTile-yMapOffset, TILE_SIZE, TILE_SIZE, null);
                 //Debug Grid:
-                g.drawRect(xTile * TILE_SIZE -xMapOffset, yTile * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+                g.drawRect(xTile * TILE_SIZE - xMapOffset, yTile * TILE_SIZE-yMapOffset, TILE_SIZE, TILE_SIZE);
             }
 
         }

@@ -58,7 +58,7 @@ public class Methods {
             playing.addXMapOffset(-playing.getXMapOffset());
         }
 
-        int playerY = (int) (player.getHitBox().getX());
+        int playerY = (int) (player.getHitBox().getY());
         int diffY = playerY - playing.getYMapOffset();
         if (diffY > Constants.MapConstants.BOTTOM_BORDER)
             playing.addYMapOffset(diffY - Constants.MapConstants.BOTTOM_BORDER);
