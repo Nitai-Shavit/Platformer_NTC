@@ -3,6 +3,7 @@ package entities;
 import main.Action;
 import main.Movement;
 import utilz.LoadSave;
+import utilz.Methods;
 import world.GameMap;
 
 import java.awt.*;
@@ -13,7 +14,6 @@ import java.util.List;
 
 import static main.Game.SCALE;
 import static utilz.Constants.PlayerConstants.*;
-import static utilz.Methods.isOnGround;
 
 
 public abstract class Entity {
@@ -22,6 +22,13 @@ public abstract class Entity {
     protected int aniTick, aniIndex, aniSpeed = 10;
     protected int currentAction;
     protected int x, y; //  X,Y position in Screen
+    protected float dx;
+    protected float dy;
+
+    protected float forceX;
+    protected float forceY;
+    protected float momentumX;
+    protected float momentumY;
     protected int width, height; // Width and Height of sprite
     protected float xDrawOffset, yDrawOffset; // Offset between topleft corner of sprite and top left of actual character.
     float mass; // Mass Of Entity , affects movement.
@@ -29,12 +36,10 @@ public abstract class Entity {
     float jumpStrength; // How much momentum you put into Jumping
     boolean moving, attacking; // Current Action state.
     protected boolean left, right, down, jump; // current direction action.
-    protected boolean Airborne; // if entity in air. (not on ground)
+    protected boolean airborne; // if entity in air. (not on ground)
     protected Rectangle2D.Float hitBox; //  entity's hitbox
-    protected Movement movement; // Utility class handles all movement.
     protected float entityScaling; // Scales how big the entity is , including hitbox.
     private boolean facingLeft = false; // if character last faced left or right (Visual).
-    private int mapid; //Mapid of entity's current map.
 
     List<Action> actions;
 
@@ -45,7 +50,6 @@ public abstract class Entity {
         this.width = (int) (width * entityScaling);
         this.height = (int) (height * entityScaling);
         this.mass = mass;
-        this.movement = new Movement(this);
     }
 
     // Debug function, draws entity's hitbox.
@@ -55,26 +59,43 @@ public abstract class Entity {
         g.drawRect((int) hitBox.x - xMapOffset, (int) hitBox.y - yMapOffset, (int) hitBox.width, (int) hitBox.height);
     }
 
-    //Initializes entity's hitbox.
+    /**
+     * Initializes entity's hitbox
+     *
+     * @param x
+     * @param y
+     * @param width
+     * @param height
+     */
     protected void initHitbox(float x, float y, int width, int height) {
         hitBox = new Rectangle2D.Float(x, y, width, height);
     }
 
-    // does all needed updates of entity.
+    /**
+     * does all necesseray updates of entity.
+     */
     public void update() {
-        updatePosition();
+        updateSpeed();
         updateAnimationTick();
         setAnimation();
     }
 
-    //Calculates and update anything related to the movement of the character.
-    public void updatePosition() {
-        updateAirborne();
-        movement.updateXPosition();
-        movement.updateYPosition();
+    /**
+     * Calculates and update anything related to the movement of the entity.
+     */
+    public void updateSpeed() {
 
-        moving = movement.getDx() != 0.0 || movement.getDy() != 0.0;
+        Movement.updateXForce(this);
+        Movement.updateXMomentum(this);
+        Movement.updateXSpeed(this);
+
+        Movement.updateYForce(this);
+        Movement.updateYMomentum(this);
+        Movement.updateYSpeed(this);
+
+        moving = dx != 0.0 || dy != 0.0;
     }
+
 
     /**
      * loads animations from res/player_sprites
@@ -110,6 +131,7 @@ public abstract class Entity {
 
     /**
      * renders/draws anything related to the entity.
+     *
      * @param g
      * @param xMapOffset
      * @param yMapOffset
@@ -117,9 +139,9 @@ public abstract class Entity {
     public void render(Graphics g, int xMapOffset, int yMapOffset) {
         BufferedImage image = animations[currentAction][aniIndex];
 
-        if (movement.getDx() < 0)
+        if (dx < 0)
             facingLeft = true;
-        else if (movement.getDx() > 0) {
+        else if (dx > 0) {
             facingLeft = false;
         }
         if (facingLeft) {
@@ -134,8 +156,8 @@ public abstract class Entity {
     private void setAnimation() {
         int startAni = currentAction;
         currentAction = (moving) ? RUN : IDLE;
-        if (Airborne)
-            currentAction = (movement.getDy() < 0) ? JUMP : FALL;
+        if (airborne)
+            currentAction = (dy < 0) ? JUMP : FALL;
         if (attacking) {
             currentAction = ATTACK_1_NM;
         }
@@ -159,8 +181,25 @@ public abstract class Entity {
         aniTick = 0;
         aniIndex = 0;
     }
-
     // END OF NEEDED TO BE MOVED TO ANIMATION
+
+    /**
+     * Resets all movement values on the X direction.
+     */
+    public void resetMovementX() {
+        this.dx = 0;
+        this.forceX = 0;
+        this.momentumX = 0;
+    }
+
+    /**
+     * Resets all movement values on the X direction.
+     */
+    public void resetMovementY() {
+        this.dy = 0;
+        this.forceY = 0;
+        this.momentumY = 0;
+    }
 
     // Setters
     public void setX(float x) {
@@ -200,24 +239,63 @@ public abstract class Entity {
     }
 
     public boolean isAirborne() {
-        return Airborne;
+        return airborne;
     }
 
-    /**
-     * Updates entity's airborne status according to if entity is on ground.
-     *
-     * @param hitbox
-     * @param mapid
-     */
-    public void updateAirborne() {
-        Airborne = !isOnGround(hitBox, mapid);
+    public void setAirborne(boolean airborne) {
+        this.airborne = airborne;
     }
 
-    public void setMapid(int mapid) {
-        this.mapid = mapid;
+    public void setDx(float dx) {
+        this.dx = dx;
+    }
+
+    public void setDy(float dy) {
+        this.dy = dy;
+    }
+
+    public void setForceX(float forceX) {
+        this.forceX = forceX;
+    }
+
+    public void setForceY(float forceY) {
+        this.forceY = forceY;
+    }
+
+    public void setMomentumX(float momentumX) {
+        this.momentumX = momentumX;
+    }
+
+    public void setMomentumY(float momentumY) {
+        this.momentumY = momentumY;
     }
 
     //  Getters
+
+    public float getDx() {
+        return dx;
+    }
+
+    public float getMomentumX() {
+        return momentumX;
+    }
+
+    public float getMomentumY() {
+        return momentumY;
+    }
+
+    public float getForceX() {
+        return forceX;
+    }
+
+    public float getForceY() {
+        return forceY;
+    }
+
+    public float getDy() {
+        return dy;
+    }
+
     public int getCurrentAction() {
         return currentAction;
     }
@@ -269,10 +347,5 @@ public abstract class Entity {
     public int getY() {
         return this.y;
     }
-
-    public int getMapid() {
-        return mapid;
-    }
-
 }
 

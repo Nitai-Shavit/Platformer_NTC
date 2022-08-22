@@ -7,8 +7,9 @@ public class Constants {
     public static class WorldConstants {
         public static final int GRAVITY = 1;
         public static final double FRICTION = 0.5;
-        public static final float MAX_SPEED = 6 * Game.SCALE;
-        public static final float MAX_FALL_SPEED = 8 * Game.SCALE;
+        public static final float MAX_HORIZONTAL_SPEED = 6 * Game.SCALE;
+        public static final float MAX_VERTICAL_SPEED = 8 * Game.SCALE;
+        public static final float JUMP_MAX_SPEED_MULTIPLAYER = 3.5f * Game.SCALE;
     }
 
     public static class UI {
