@@ -30,6 +30,13 @@ public class Constants {
         public static final int DOWN = 3;
     }
 
+    public static class MapConstants {
+        public static final int LEFT_BORDER = (int) (0.5 * Game.GAME_WIDTH);
+        public static final int RIGHT_BORDER = (int) (0.5 * Game.GAME_WIDTH);
+        public static final int TOP_BORDER = (int) (0.5 * Game.GAME_HEIGHT);
+        public static final int BOTTOM_BORDER = (int) (0.5 * Game.GAME_HEIGHT);
+    }
+
     public static class PlayerConstants {
         public static final int ATTACK_1 = 0;
         public static final int ATTACK_2 = 1;

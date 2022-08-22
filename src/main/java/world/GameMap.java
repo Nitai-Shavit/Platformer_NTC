@@ -12,8 +12,15 @@ import static main.Game.*;
 public class GameMap {
     private Tile[][] gameMap;
 
+    private int maxTilesOffsetX, maxTilesOffsetY;
+    private int maxMapOffsetX, maxMapOffsetY;
+
     public GameMap(MapData mapData) {
         readGameData(mapData);
+        maxTilesOffsetX = gameMap[0].length - TILES_IN_WIDTH;
+        maxTilesOffsetY = gameMap.length - TILES_IN_HEIGHT;
+        maxMapOffsetX = maxTilesOffsetX * TILE_SIZE;
+        maxMapOffsetY = maxTilesOffsetY * TILE_SIZE;
     }
 
 
@@ -50,15 +57,23 @@ public class GameMap {
     }
 
 
-    public void draw(Graphics g) {
+    public void draw(Graphics g, int xMapOffset, int yMapOffset) {
         g.setColor(Color.darkGray);
-        for (int yTile = 0; yTile < TILES_IN_HEIGHT; yTile++) {
-            for (int xTile = 0; xTile < TILES_IN_WIDTH; xTile++) {
-                g.drawImage(gameMap[yTile][xTile].getSprite(), TILE_SIZE * xTile, TILE_SIZE * yTile, TILE_SIZE, TILE_SIZE, null);
+        for (int yTile = 0; yTile < gameMap.length; yTile++) {
+            for (int xTile = 0; xTile < gameMap[0].length; xTile++) {
+                g.drawImage(gameMap[yTile][xTile].getSprite(), TILE_SIZE * xTile - xMapOffset, TILE_SIZE * yTile-yMapOffset, TILE_SIZE, TILE_SIZE, null);
                 //Debug Grid:
-                g.drawRect(xTile * TILE_SIZE, yTile * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+                g.drawRect(xTile * TILE_SIZE - xMapOffset, yTile * TILE_SIZE-yMapOffset, TILE_SIZE, TILE_SIZE);
             }
 
         }
+    }
+
+    public int getMaxMapOffsetY() {
+        return maxMapOffsetY;
+    }
+
+    public int getMaxMapOffsetX() {
+        return maxMapOffsetX;
     }
 }

@@ -46,7 +46,7 @@ public class Movement {
 
     public void updateXPosition() {
         updateXSpeed();
-        if (canMoveHere(entity.getHitBox().x + dx, entity.getHitBox().y, entity.getHitBox().width, entity.getHitBox().height, entity.getMap())) {
+        if (canMoveHere(entity.getHitBox().x + dx, entity.getHitBox().y, entity.getHitBox().width, entity.getHitBox().height, entity.getMapid())) {
             entity.getHitBox().x += dx;
         } else {
             entity.getHitBox().x = (getEntityXPosNextToWall(entity.getHitBox(), dx));

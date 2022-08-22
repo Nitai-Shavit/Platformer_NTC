@@ -4,14 +4,16 @@ import main.Game;
 import utilz.LoadSave;
 
 import java.awt.image.BufferedImage;
+import java.util.HashMap;
 
 public class MapManager {
     private BufferedImage[] map_sprite;
-    private final GameMap mapOne;
+    private static HashMap<Integer, GameMap> maps = new HashMap<>();
 
     public MapManager(Game game) {
         importTileSet();
-        mapOne = new GameMap(LoadSave.getMapData("maps/","jsonTest.json"));
+        loadMaps();
+
     }
 
     private void importTileSet() {
@@ -26,8 +28,16 @@ public class MapManager {
         }
     }
 
+    private void loadMaps() {
+        maps.put(0, new GameMap(LoadSave.getMapData(LoadSave.MAPS_DIR, "jsonTest.json")));
+    }
+
+    public static GameMap getMapbyId(int id) {
+        return maps.get(id);
+    }
+
     public GameMap getCurrentMap() {
-        return mapOne;
+        return maps.get(0);
     }
 
 }
