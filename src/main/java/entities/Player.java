@@ -19,6 +19,14 @@ public class Player extends Entity {
         initHitbox(x + xDrawOffset, y + yDrawOffset, (int) (entityScaling * 18 * SCALE), (int) (entityScaling * 38 * SCALE));
     }
 
+//    @Override
+//    public void updatePosition() {
+//        super.updatePosition();
+//        if (Methods.inPortal((float) this.getHitBox().getX(), (float) this.getHitBox().getY(), (float) this.getHitBox().getWidth(), (float) this.getHitBox().getHeight(), this.getMapid())) {
+//            Methods.transferMap(,MapManager.getMapbyId(this.getMapid()).getClosePortal((float) this.getHitBox().getX(), (float) this.getHitBox().getY()).getTransferMapId());
+//        }
+////        System.out.println(getMapid());
+//    }
 }
 
 

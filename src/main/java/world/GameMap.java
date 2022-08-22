@@ -27,7 +27,7 @@ public class GameMap {
     private void readGameData(MapData mapData) {
         Size size = mapData.size;
         this.gameMap = new Tile[size.height][size.width];
-        for (int y = 0; y < size.height; y++) {
+        for (int y = 0; y < size.height; y++) { // Initilazing the map as Dirt Border and air everywhere else
             for (int x = 0; x < size.width; x++) {
                 if (y == 0 || x == 0 || y == size.height - 1 || x == size.width - 1)
                     this.gameMap[y][x] = TileManager.getTile(1);
@@ -56,11 +56,11 @@ public class GameMap {
     }
 
     public boolean isTileSolid(float x, float y) {
-        if ((int) (y / (TILE_SIZE)) < 0 || (int) (y / (TILE_SIZE)) >= gameMap.length)
-            return true;
-        if ((int) (x / (TILE_SIZE)) < 0 || (int) (x / (TILE_SIZE)) >= gameMap[0].length)
-            return true;
-        return gameMap[(int) (y / (TILE_SIZE))][(int) (x / (TILE_SIZE))].isSolid();
+        return getTile(x, y).isSolid();
+    }
+
+    public Tile getTile(float x, float y) {
+        return gameMap[(int) (y / (TILE_SIZE))][(int) (x / (TILE_SIZE))];
     }
 
     /**
