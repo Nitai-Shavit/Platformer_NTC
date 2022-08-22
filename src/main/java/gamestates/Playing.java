@@ -1,10 +1,14 @@
 package gamestates;
 
+import entities.Entity;
 import entities.Player;
+import main.CollisionHandler;
 import main.Game;
-import utilz.Methods;
+import main.Movement;
+import utilz.Constants;
 import world.GameMap;
 import world.MapManager;
+import world.Portal;
 import world.TileManager;
 
 import java.awt.*;
@@ -17,7 +21,7 @@ public class Playing extends State implements StateMethods {
     private Player player;
     private TileManager tileManager;
     private int xMapOffset, yMapOffset;
-    private GameMap currentMap;
+    private GameMap map;
 
 
     public Playing(Game game) {
@@ -26,11 +30,12 @@ public class Playing extends State implements StateMethods {
     }
 
     // Initializes all needed classes and player.
+
     private void initClasses() {
         tileManager = new TileManager(game);
         mapManager = new MapManager(game);
+        map = MapManager.getMapbyId(0);
         player = new Player(100, 100, 5, 120, 80, 1.5f);
-        currentMap = MapManager.getMapbyId(0);
     }
 
     public Player getPlayer() {
@@ -47,17 +52,101 @@ public class Playing extends State implements StateMethods {
 //                for (Entity entity : entities) {
 //                    entity.update();
 //                }
-        player.update();
-
+        entityUpdate(player);
+        if (checkPlayerInPortal()) {
+            Portal portal = map.getClosePortal(player.getX(), player.getY());
+            transferMap(portal.getxSpawn(), portal.getySpawn(), portal.getTransferMapId());
+        }
     }
 
+    private void entityUpdate(Entity entity) {
+        entity.update();
+        if (entity.isMoving()) {
+            updateEntityPosition(entity);
+            entity.setAirborne(!entityOnGround(entity));
+        }
+    }
 
+    private void updateEntityPosition(Entity entity) {
+        //Check for collisions and let them do their thing
+        checkCollisions(entity);
+        // Move entity.
+        Movement.updateXPosition(entity);
+        Movement.updateYPosition(entity);
+//        System.out.println("("+entity.getHitBox().x+","+entity.getHitBox().y+")");
+    }
+
+    /**
+     * Checks for collisions from every direction and activates said collision handler.
+     *
+     * @param entity
+     */
+    private void checkCollisions(Entity entity) {
+
+        if (entity.getDy() < 0) {   //Check for collision Top
+            if (map.hasCollision((int) (entity.getHitBox().x), (int) (entity.getHitBox().y + entity.getDy())) ||
+                    map.hasCollision((int) (entity.getHitBox().x + entity.getHitBox().getWidth()), (int) (entity.getHitBox().y + entity.getDy()))) {
+                CollisionHandler.SolidCollisionTop(entity);
+//                System.out.println("FUCK MY HEAD");
+            }
+        } else if (entity.getDy() > 0) {    //Check for Collision Bottom
+            if (map.hasCollision((int) (entity.getHitBox().x), (int) (entity.getHitBox().y + entity.getHitBox().getHeight() + entity.getDy())) ||
+                    map.hasCollision((int) (entity.getHitBox().x + entity.getHitBox().getWidth()), (int) (entity.getHitBox().y + entity.getHitBox().getHeight() + entity.getDy()))) {
+                CollisionHandler.SolidCollisionBottom(entity);
+//                System.out.println("FUCK MY LEGS");
+            }
+        }
+
+        if (entity.getDx() < 0) {   //Check for Collision Left
+            if (map.hasCollision((int) (entity.getHitBox().x + entity.getDx()), (int) (entity.getHitBox().y)) ||
+                    map.hasCollision((int) (entity.getHitBox().x + entity.getDx()), (int) (entity.getHitBox().y + entity.getHitBox().getHeight() / 2)) ||
+                    map.hasCollision((int) (entity.getHitBox().x + entity.getDx()), (int) (entity.getHitBox().y + entity.getHitBox().getHeight()))) {
+//                System.out.println("FUCK MY LEFT SIDE");
+                CollisionHandler.SolidCollisionLeft(entity);
+                //Do Collisions from left
+            }
+        } else if (entity.getDx() > 0) {    //Check for collision Right
+            if (map.hasCollision((int) (entity.getHitBox().x + entity.getHitBox().width + entity.getDx()), (int) (entity.getHitBox().y)) ||
+                    map.hasCollision((int) (entity.getHitBox().x + entity.getHitBox().width + entity.getDx()), (int) (entity.getHitBox().y + entity.getHitBox().getHeight() / 2)) ||
+                    map.hasCollision((int) (entity.getHitBox().x + entity.getHitBox().width + entity.getDx()), (int) (entity.getHitBox().y + entity.getHitBox().getHeight()))) {
+                CollisionHandler.SolidCollisionRight(entity);
+//                System.out.println("FUCK MY RIGHT SIDE");
+                //Do collisions from right
+            }
+        }
+    }
+
+    public boolean entityOnGround(Entity entity) {
+        boolean blockLeft = map.isTileSolid(entity.getHitBox().x, entity.getHitBox().y + entity.getHitBox().height + 1);
+        boolean blockRight = map.isTileSolid(entity.getHitBox().x + entity.getHitBox().width, entity.getHitBox().y + entity.getHitBox().height + 1);
+        return (blockLeft || blockRight);
+    }
+
+    private boolean checkPlayerInPortal() {
+        float x = (float) player.getHitBox().getX();
+        float y = (float) player.getHitBox().getY();
+        float height = (float) player.getHitBox().getHeight();
+        float width = (float) player.getHitBox().getWidth();
+        if (!map.isTilePortal(player.getX(), player.getY()))
+            if (!map.isTilePortal(x, y + height / 2))
+                if (!map.isTilePortal(x, y + height))
+                    if (!map.isTilePortal(x + width, y))
+                        if (!map.isTilePortal(x + width, y + height / 2))
+                            return map.isTilePortal(x + width, y + height);
+        return true;
+    }
+
+    public void transferMap(int mapid, int xSpawn, int ySpawn) {
+        this.map = MapManager.getMapbyId(mapid);
+        player.setX(xSpawn);
+        player.setY(ySpawn);
+    }
 
     @Override
     public void draw(Graphics g) {
-        Methods.checkCloseToBorder(player,this);
-        currentMap.draw(g,xMapOffset,yMapOffset);
-        player.render(g,xMapOffset,yMapOffset);
+        checkCloseToBorder(player);
+        map.draw(g, xMapOffset, yMapOffset);
+        player.render(g, xMapOffset, yMapOffset);
     }
 
     public void mouseClicked(MouseEvent e) {
@@ -76,6 +165,32 @@ public class Playing extends State implements StateMethods {
 
     public void mouseMoved(MouseEvent e) {
 
+    }
+
+    public void checkCloseToBorder(Player player) {
+        //Moves X Camera
+        float diffX = player.getHitBox().x - xMapOffset;
+        if (diffX > Constants.MapConstants.RIGHT_BORDER) {
+            xMapOffset += diffX - Constants.MapConstants.RIGHT_BORDER;
+        } else if (diffX < Constants.MapConstants.LEFT_BORDER) {
+            xMapOffset += diffX - Constants.MapConstants.LEFT_BORDER;
+        }
+        if (xMapOffset > map.getMaxMapOffsetX()) {
+            xMapOffset += map.getMaxMapOffsetX() - xMapOffset;
+        } else if (xMapOffset < 0) {
+            xMapOffset += -xMapOffset;
+        }
+
+        //Moves Y Camera
+        float diffY = player.getHitBox().y - yMapOffset;
+        if (diffY > Constants.MapConstants.BOTTOM_BORDER)
+            yMapOffset += diffY - Constants.MapConstants.BOTTOM_BORDER;
+        else if (diffY < Constants.MapConstants.TOP_BORDER)
+            yMapOffset += diffY - Constants.MapConstants.BOTTOM_BORDER;
+        if (yMapOffset > map.getMaxMapOffsetY())
+            yMapOffset += map.getMaxMapOffsetY() - yMapOffset;
+        else if (yMapOffset < 0)
+            yMapOffset += -yMapOffset;
     }
 
     public void keyPressed(KeyEvent e) {
@@ -125,10 +240,12 @@ public class Playing extends State implements StateMethods {
     }
 
     public GameMap getCurrentMap() {
-        return currentMap;
+        return map;
     }
 
-    public void setCurrentMap(GameMap currentMap) {
-        this.currentMap = currentMap;
+    public void setMap(GameMap map) {
+        this.map = map;
     }
+
+
 }

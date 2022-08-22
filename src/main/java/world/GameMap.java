@@ -35,7 +35,7 @@ public class GameMap {
                     this.gameMap[y][x] = TileManager.getTile(0);
             }
         }
-        for (Map.Entry<String, TileAttr> entry : mapData.tilesMap.entrySet()) {
+        for (Map.Entry<String, TileAttr> entry : mapData.tilesMap.entrySet()) { //  set changes into the map.
             if (entry.getKey().equals("size"))
                 continue;
             entry.getValue().getLocations().forEach((point) -> {
@@ -44,7 +44,14 @@ public class GameMap {
         }
     }
 
-    public Tile[][] getMapData() {
+    public boolean isTilePortal(float x, float y) {
+        if ((int) (y / (TILE_SIZE)) < 0 || (int) (y / (TILE_SIZE)) >= gameMap.length || (int) (x / (TILE_SIZE)) < 0 || (int) (x / (TILE_SIZE)) >= gameMap[0].length)
+            return false;
+        return getTile(x, y).isPortal();
+
+    }
+
+    public Tile[][] getMap() {
         return gameMap;
     }
 
@@ -56,17 +63,33 @@ public class GameMap {
         return gameMap[(int) (y / (TILE_SIZE))][(int) (x / (TILE_SIZE))].isSolid();
     }
 
+    /**
+     * returns the first portal that is in 3x4 around the player.
+     */
+    public Portal getClosePortal(float x,float y){
+        for (int i = -1; i < 3; i++) {
+            for (int j = -1; j < 2; j++) {
+                if (isTilePortal(x + TILE_SIZE * j, y + TILE_SIZE * i)) {
+                    return (Portal)getTile(x + TILE_SIZE * j, y + TILE_SIZE *i);
+                }
+            }
+        }
+        return null;
+    }
 
     public void draw(Graphics g, int xMapOffset, int yMapOffset) {
         g.setColor(Color.darkGray);
         for (int yTile = 0; yTile < gameMap.length; yTile++) {
             for (int xTile = 0; xTile < gameMap[0].length; xTile++) {
-                g.drawImage(gameMap[yTile][xTile].getSprite(), TILE_SIZE * xTile - xMapOffset, TILE_SIZE * yTile-yMapOffset, TILE_SIZE, TILE_SIZE, null);
+                g.drawImage(gameMap[yTile][xTile].getSprite(), TILE_SIZE * xTile - xMapOffset, TILE_SIZE * yTile - yMapOffset, TILE_SIZE, TILE_SIZE, null);
                 //Debug Grid:
-                g.drawRect(xTile * TILE_SIZE - xMapOffset, yTile * TILE_SIZE-yMapOffset, TILE_SIZE, TILE_SIZE);
+                g.drawRect(xTile * TILE_SIZE - xMapOffset, yTile * TILE_SIZE - yMapOffset, TILE_SIZE, TILE_SIZE);
             }
-
         }
+    }
+
+    public boolean hasCollision(int x,int y){
+        return gameMap[y/TILE_SIZE][x/TILE_SIZE].hasCollision();
     }
 
     public int getMaxMapOffsetY() {
