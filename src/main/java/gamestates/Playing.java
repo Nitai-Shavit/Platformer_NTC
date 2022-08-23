@@ -103,6 +103,7 @@ public class Playing extends State implements StateMethods {
                 }
             }
         }
+        collidedTiles.clear();
     }
 
     /**
@@ -124,14 +125,12 @@ public class Playing extends State implements StateMethods {
             collidedTile = map.getTile((int) (entity.getHitBox().x + entity.getHitBox().getWidth()), (int) (entity.getHitBox().y + entity.getDy())); // Right edge
             addtocollidedtiles(collidedTiles, collidedTile);
             procCollisions(collidedTiles, entity, 0);
-            collidedTiles.clear();
         } else if (entity.getDy() > 0) {// Check for Collision below /  Standing on
             collidedTile = map.getTile((int) (entity.getHitBox().x), (int) (entity.getHitBox().y + entity.getHitBox().getHeight() + entity.getDy())); // Left edge
             addtocollidedtiles(collidedTiles, collidedTile);
             collidedTile = map.getTile((int) (entity.getHitBox().x + entity.getHitBox().getWidth()), (int) (entity.getHitBox().y + entity.getHitBox().getHeight() + entity.getDy())); //Right edge
             addtocollidedtiles(collidedTiles, collidedTile);
             procCollisions(collidedTiles, entity, 2);
-            collidedTiles.clear();
         }
 
 
@@ -141,9 +140,8 @@ public class Playing extends State implements StateMethods {
             collidedTile = map.getTile((int) (entity.getHitBox().x + entity.getDx()), (int) (entity.getHitBox().y + entity.getHitBox().getHeight() / 2)); // middle edge
             addtocollidedtiles(collidedTiles, collidedTile);
             collidedTile = map.getTile((int) (entity.getHitBox().x + entity.getDx()), (int) (entity.getHitBox().y + entity.getHitBox().getHeight())); // bottom edge
-            procCollisions(collidedTiles, entity, 3);
-            collidedTiles.clear();
             addtocollidedtiles(collidedTiles, collidedTile);
+            procCollisions(collidedTiles, entity, 3);
         } else if (entity.getDx() > 0) {// Check for collision while running right.
             collidedTile = map.getTile((int) (entity.getHitBox().x + entity.getHitBox().width + entity.getDx()), (int) (entity.getHitBox().y)); // Top edge
             addtocollidedtiles(collidedTiles, collidedTile);
@@ -152,7 +150,6 @@ public class Playing extends State implements StateMethods {
             collidedTile = map.getTile((int) (entity.getHitBox().x + entity.getHitBox().width + entity.getDx()), (int) (entity.getHitBox().y + entity.getHitBox().getHeight())); // bottom edge
             addtocollidedtiles(collidedTiles, collidedTile);
             procCollisions(collidedTiles, entity, 1);
-            collidedTiles.clear();
         }
         return new ArrayList<>();
     }
