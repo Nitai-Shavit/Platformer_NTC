@@ -1,21 +1,8 @@
 {
   "size": {
-    "width": 52,
-    "height": 34
+    "width": 42,
+    "height": 24
   },
   "tilesMap": {
-    "air": {
-      "tileId": 0,
-      "locations": [
-        {
-          "x": 5,
-          "y": 33
-        },
-        {
-          "x": 6,
-          "y": 33
-        }
-      ]
-    }
   }
 }
