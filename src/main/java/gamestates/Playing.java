@@ -11,11 +11,13 @@ import world.*;
 import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
+import java.util.ArrayList;
 
 public class Playing extends State implements StateMethods {
 
     private MapManager mapManager;
     private Player player;
+    private CollisionHandler collisionHandler;
     private TileManager tileManager;
     private int xMapOffset, yMapOffset;
     private GameMap map;
@@ -34,6 +36,7 @@ public class Playing extends State implements StateMethods {
         tileManager = new TileManager(game);
         mapManager = new MapManager(game);
         map = MapManager.getMapbyId(0);
+        collisionHandler = new CollisionHandler(this);
         player = new Player(100, 100, 5, 120, 80, 1.5f);
     }
 
@@ -52,10 +55,6 @@ public class Playing extends State implements StateMethods {
 //                    entity.update();
 //                }
         entityUpdate(player);
-        if (checkPlayerInPortal()) {
-            Portal portal = map.getClosePortal(player.getX(), player.getY());
-            transferMap(portal.getxSpawn(), portal.getySpawn(), portal.getTransferMapId());
-        }
     }
 
     private void entityUpdate(Entity entity) {
@@ -68,51 +67,94 @@ public class Playing extends State implements StateMethods {
 
     private void updateEntityPosition(Entity entity) {
         //Check for collisions and let them do their thing
-        checkCollisions(entity);
+        checkCollisions(player);
         // Move entity.
         Movement.updateXPosition(entity);
         Movement.updateYPosition(entity);
-//        System.out.println("("+entity.getHitBox().x+","+entity.getHitBox().y+")");
+    }
+
+
+    private void addtocollidedtiles(ArrayList<Tile> collidedTiles, Tile collidedTile) {
+        if (collidedTile.hasCollision()) { //Left Block Collision
+            if (!collidedTiles.contains(collidedTile))
+                collidedTiles.add(collidedTile);
+        }
+    }
+
+    private void procCollisions(ArrayList<Tile> collidedTiles, Entity entity, int direction) {
+        // Direction hit : Jumping : 0 , Running Right: 1 , Falling : 2 , Running left 3
+        for (Tile collidedTile : collidedTiles) {
+            for (Collision collision : collidedTile.getCollisions()) {
+                switch (direction) {
+                    case 0:
+                        collisionHandler.collisionTop(collision, entity);
+                        break;
+                    case 1:
+                        collisionHandler.collisionRight(collision, entity);
+                        break;
+                    case 2:
+                        collisionHandler.collisionBottom(collision, entity);
+                        break;
+                    case 3:
+                        collisionHandler.collisionLeft(collision, entity);
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
     }
 
     /**
-     * Checks for collisions from every direction and activates said collision handler.
+     * Checks for collisions from every direction and adds to list of collisions.
      *
      * @param entity
      */
-    private void checkCollisions(Entity entity) {
-
-        if (entity.getDy() < 0) {   //Check for collision Top
-            if (map.hasCollision((int) (entity.getHitBox().x), (int) (entity.getHitBox().y + entity.getDy())) ||
-                    map.hasCollision((int) (entity.getHitBox().x + entity.getHitBox().getWidth()), (int) (entity.getHitBox().y + entity.getDy()))) {
-                CollisionHandler.SolidCollisionTop(entity);
-//                System.out.println("FUCK MY HEAD");
-            }
-        } else if (entity.getDy() > 0) {    //Check for Collision Bottom
-            if (map.hasCollision((int) (entity.getHitBox().x), (int) (entity.getHitBox().y + entity.getHitBox().getHeight() + entity.getDy())) ||
-                    map.hasCollision((int) (entity.getHitBox().x + entity.getHitBox().getWidth()), (int) (entity.getHitBox().y + entity.getHitBox().getHeight() + entity.getDy()))) {
-                CollisionHandler.SolidCollisionBottom(entity);
-//                System.out.println("FUCK MY LEGS");
-            }
+    private ArrayList<Tile> checkCollisions(Entity entity) {
+        if (entity.getHitBox().x + entity.getDx() < 0 || entity.getHitBox().x + entity.getDx() + entity.getHitBox().width > map.getMap()[0].length * Game.TILE_SIZE ||
+                entity.getHitBox().y + entity.getDy() < 0 || entity.getHitBox().y + entity.getDy() + entity.getHitBox().getHeight() > map.getMap().length * Game.TILE_SIZE) {
+            player.getHitBox().x = 100;
+            player.getHitBox().y = 100;
+        }
+        ArrayList<Tile> collidedTiles = new ArrayList<>();
+        Tile collidedTile;
+        if (entity.getDy() < 0) { // Check collision of Block Above.
+            collidedTile = map.getTile((int) (entity.getHitBox().x), (int) (entity.getHitBox().y + entity.getDy())); // Left edge
+            addtocollidedtiles(collidedTiles, collidedTile);
+            collidedTile = map.getTile((int) (entity.getHitBox().x + entity.getHitBox().getWidth()), (int) (entity.getHitBox().y + entity.getDy())); // Right edge
+            addtocollidedtiles(collidedTiles, collidedTile);
+            procCollisions(collidedTiles, entity, 0);
+            collidedTiles.clear();
+        } else if (entity.getDy() > 0) {// Check for Collision below /  Standing on
+            collidedTile = map.getTile((int) (entity.getHitBox().x), (int) (entity.getHitBox().y + entity.getHitBox().getHeight() + entity.getDy())); // Left edge
+            addtocollidedtiles(collidedTiles, collidedTile);
+            collidedTile = map.getTile((int) (entity.getHitBox().x + entity.getHitBox().getWidth()), (int) (entity.getHitBox().y + entity.getHitBox().getHeight() + entity.getDy())); //Right edge
+            addtocollidedtiles(collidedTiles, collidedTile);
+            procCollisions(collidedTiles, entity, 2);
+            collidedTiles.clear();
         }
 
-        if (entity.getDx() < 0) {   //Check for Collision Left
-            if (map.hasCollision((int) (entity.getHitBox().x + entity.getDx()), (int) (entity.getHitBox().y)) ||
-                    map.hasCollision((int) (entity.getHitBox().x + entity.getDx()), (int) (entity.getHitBox().y + entity.getHitBox().getHeight() / 2)) ||
-                    map.hasCollision((int) (entity.getHitBox().x + entity.getDx()), (int) (entity.getHitBox().y + entity.getHitBox().getHeight()))) {
-//                System.out.println("FUCK MY LEFT SIDE");
-                CollisionHandler.SolidCollisionLeft(entity);
-                //Do Collisions from left
-            }
-        } else if (entity.getDx() > 0) {    //Check for collision Right
-            if (map.hasCollision((int) (entity.getHitBox().x + entity.getHitBox().width + entity.getDx()), (int) (entity.getHitBox().y)) ||
-                    map.hasCollision((int) (entity.getHitBox().x + entity.getHitBox().width + entity.getDx()), (int) (entity.getHitBox().y + entity.getHitBox().getHeight() / 2)) ||
-                    map.hasCollision((int) (entity.getHitBox().x + entity.getHitBox().width + entity.getDx()), (int) (entity.getHitBox().y + entity.getHitBox().getHeight()))) {
-                CollisionHandler.SolidCollisionRight(entity);
-//                System.out.println("FUCK MY RIGHT SIDE");
-                //Do collisions from right
-            }
+
+        if (entity.getDx() < 0) {   //Check for collision while running left.
+            collidedTile = map.getTile((int) (entity.getHitBox().x + entity.getDx()), (int) (entity.getHitBox().y)); // Top edge
+            addtocollidedtiles(collidedTiles, collidedTile);
+            collidedTile = map.getTile((int) (entity.getHitBox().x + entity.getDx()), (int) (entity.getHitBox().y + entity.getHitBox().getHeight() / 2)); // middle edge
+            addtocollidedtiles(collidedTiles, collidedTile);
+            collidedTile = map.getTile((int) (entity.getHitBox().x + entity.getDx()), (int) (entity.getHitBox().y + entity.getHitBox().getHeight())); // bottom edge
+            procCollisions(collidedTiles, entity, 3);
+            collidedTiles.clear();
+            addtocollidedtiles(collidedTiles, collidedTile);
+        } else if (entity.getDx() > 0) {// Check for collision while running right.
+            collidedTile = map.getTile((int) (entity.getHitBox().x + entity.getHitBox().width + entity.getDx()), (int) (entity.getHitBox().y)); // Top edge
+            addtocollidedtiles(collidedTiles, collidedTile);
+            collidedTile = map.getTile((int) (entity.getHitBox().x + entity.getHitBox().width + entity.getDx()), (int) (entity.getHitBox().y + entity.getHitBox().getHeight() / 2)); // middle edge
+            addtocollidedtiles(collidedTiles, collidedTile);
+            collidedTile = map.getTile((int) (entity.getHitBox().x + entity.getHitBox().width + entity.getDx()), (int) (entity.getHitBox().y + entity.getHitBox().getHeight())); // bottom edge
+            addtocollidedtiles(collidedTiles, collidedTile);
+            procCollisions(collidedTiles, entity, 1);
+            collidedTiles.clear();
         }
+        return new ArrayList<>();
     }
 
     public boolean entityOnGround(Entity entity) {

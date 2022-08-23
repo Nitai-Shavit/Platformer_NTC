@@ -42,7 +42,7 @@ public class TileManager {
         addTile(0, 0, false);
         addTile(1, 12, true);
 //        addTile(2, 1, true);
-        addPortal(10, 0, false, 1, 100, 100);
+        addPortal(10, 0, true, 1, 100, 100);
 
     }
 
