@@ -1,5 +1,6 @@
 package world;
 
+import gamestates.Playing;
 import utilz.saveSerilizer.MapData;
 import utilz.saveSerilizer.Size;
 import utilz.saveSerilizer.TileAttr;
@@ -56,7 +57,7 @@ public class GameMap {
     }
 
     public boolean isTileSolid(float x, float y) {
-        return getTile(x, y).isSolid();
+        return getTile(x, y).collisions.contains(Collision.SOLID);
     }
 
     public Tile getTile(float x, float y) {
@@ -66,11 +67,11 @@ public class GameMap {
     /**
      * returns the first portal that is in 3x4 around the player.
      */
-    public Portal getClosePortal(float x,float y){
+    public Portal getClosePortal(float x, float y) {
         for (int i = -1; i < 3; i++) {
             for (int j = -1; j < 2; j++) {
                 if (isTilePortal(x + TILE_SIZE * j, y + TILE_SIZE * i)) {
-                    return (Portal)getTile(x + TILE_SIZE * j, y + TILE_SIZE *i);
+                    return (Portal) getTile(x + TILE_SIZE * j, y + TILE_SIZE * i);
                 }
             }
         }
@@ -79,8 +80,8 @@ public class GameMap {
 
     public void draw(Graphics g, int xMapOffset, int yMapOffset) {
         g.setColor(Color.darkGray);
-        for (int yTile = 0; yTile < gameMap.length; yTile++) {
-            for (int xTile = 0; xTile < gameMap[0].length; xTile++) {
+        for (int yTile = Math.max(0, yMapOffset / TILE_SIZE); yTile < Math.min(gameMap.length, yMapOffset + GAME_HEIGHT / TILE_SIZE); yTile++) {
+            for (int xTile = Math.max(0, xMapOffset / TILE_SIZE); xTile < Math.min(gameMap[0].length, xMapOffset + GAME_WIDTH / TILE_SIZE); xTile++) {
                 g.drawImage(gameMap[yTile][xTile].getSprite(), TILE_SIZE * xTile - xMapOffset, TILE_SIZE * yTile - yMapOffset, TILE_SIZE, TILE_SIZE, null);
                 //Debug Grid:
                 if (Playing.DEBUG)
@@ -89,8 +90,8 @@ public class GameMap {
         }
     }
 
-    public boolean hasCollision(int x,int y){
-        return gameMap[y/TILE_SIZE][x/TILE_SIZE].hasCollision();
+    public boolean hasCollision(int x, int y) {
+        return gameMap[y / TILE_SIZE][x / TILE_SIZE].hasCollision();
     }
 
     public int getMaxMapOffsetY() {

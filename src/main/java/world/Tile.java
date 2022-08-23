@@ -5,11 +5,11 @@ import java.util.ArrayList;
 
 public class Tile {
 
-    private final int tileID;
-    private final boolean solid;
-    private final int spriteIndex;
-    private ArrayList<Collision> collisions = new ArrayList<>();
-    private BufferedImage sprite;
+    protected final int tileID;
+    protected final boolean solid;
+    protected final int spriteIndex;
+    protected ArrayList<Collision> collisions = new ArrayList<>();
+    protected BufferedImage sprite;
 
     public Tile(int tileId, int spriteIndex, boolean solid) {
         this.tileID = tileId;
@@ -34,6 +34,9 @@ public class Tile {
         return solid;
     }
 
+    public ArrayList<Collision> getCollisions(){
+        return this.collisions;
+    }
     public boolean hasCollision(){
         return !collisions.isEmpty();
     }
