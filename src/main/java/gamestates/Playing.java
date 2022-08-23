@@ -6,10 +6,7 @@ import main.CollisionHandler;
 import main.Game;
 import main.Movement;
 import utilz.Constants;
-import world.GameMap;
-import world.MapManager;
-import world.Portal;
-import world.TileManager;
+import world.*;
 
 import java.awt.*;
 import java.awt.event.KeyEvent;
@@ -22,6 +19,8 @@ public class Playing extends State implements StateMethods {
     private TileManager tileManager;
     private int xMapOffset, yMapOffset;
     private GameMap map;
+    private Point mousePos;
+    public static boolean DEBUG = false;
 
 
     public Playing(Game game) {
@@ -164,7 +163,7 @@ public class Playing extends State implements StateMethods {
     }
 
     public void mouseMoved(MouseEvent e) {
-
+        mousePos = new Point(e.getX(), e.getY());
     }
 
     public void checkCloseToBorder(Player player) {
@@ -206,6 +205,7 @@ public class Playing extends State implements StateMethods {
                 break;
             case KeyEvent.VK_ESCAPE:
                 GameState.state = GameState.MENU;
+
         }
     }
 
@@ -220,7 +220,25 @@ public class Playing extends State implements StateMethods {
             case KeyEvent.VK_SPACE:
                 player.setJump(false);
                 break;
+            case KeyEvent.VK_T:
+                game.getPlaying().teleport();
+                break;
+            case KeyEvent.VK_F3:
+                toggleDebug();
+                break;
+
+
         }
+    }
+
+    private void toggleDebug() {
+        DEBUG = !DEBUG;
+    }
+
+    private void teleport() {
+        player.getHitBox().x = (float) (mousePos.getX() + xMapOffset - player.getHitBox().getWidth() / 2);
+        player.getHitBox().y = (float) (mousePos.getY() + yMapOffset - player.getHitBox().getHeight());
+        player.setAirborne(!entityOnGround(player));
     }
 
     public int getXMapOffset() {
@@ -242,10 +260,4 @@ public class Playing extends State implements StateMethods {
     public GameMap getCurrentMap() {
         return map;
     }
-
-    public void setMap(GameMap map) {
-        this.map = map;
-    }
-
-
 }

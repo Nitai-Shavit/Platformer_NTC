@@ -83,6 +83,7 @@ public class GameMap {
             for (int xTile = 0; xTile < gameMap[0].length; xTile++) {
                 g.drawImage(gameMap[yTile][xTile].getSprite(), TILE_SIZE * xTile - xMapOffset, TILE_SIZE * yTile - yMapOffset, TILE_SIZE, TILE_SIZE, null);
                 //Debug Grid:
+                if (Playing.DEBUG)
                 g.drawRect(xTile * TILE_SIZE - xMapOffset, yTile * TILE_SIZE - yMapOffset, TILE_SIZE, TILE_SIZE);
             }
         }

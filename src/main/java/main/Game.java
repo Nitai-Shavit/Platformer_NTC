@@ -9,7 +9,6 @@ import java.awt.*;
 
 
 public class Game implements Runnable {
-
     private final GameWindow gameWindow;
     private final GamePanel gamePanel;
     private Thread gameThread;
@@ -26,6 +25,7 @@ public class Game implements Runnable {
     public static final int TILE_SIZE = (int) (TILES_DEFAULT_SIZE * SCALE);
     public static final int GAME_WIDTH = TILES_IN_WIDTH * TILE_SIZE;
     public static final int GAME_HEIGHT = TILES_IN_HEIGHT * TILE_SIZE;
+    public static final boolean DEV = true; // Activates Developer mode
 
     public static final int FPS_SET = 60;  // Maximum FPS
     private static final int TPS_SET = 60;    // Update ticks for second
@@ -57,6 +57,9 @@ public class Game implements Runnable {
                 break;
             case PLAYING:
                 playing.update();
+                break;
+            case BUILDER:
+                break;
             case OPTIONS:
                 break;
             case QUIT:

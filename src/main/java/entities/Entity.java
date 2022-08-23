@@ -1,5 +1,6 @@
 package entities;
 
+import gamestates.Playing;
 import main.Action;
 import main.Movement;
 import utilz.LoadSave;
@@ -12,6 +13,7 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.List;
 
+import static gamestates.Playing.DEBUG;
 import static main.Game.SCALE;
 import static utilz.Constants.PlayerConstants.*;
 
@@ -149,7 +151,8 @@ public abstract class Entity {
         } else
             g.drawImage(image, (int) (hitBox.x - xDrawOffset) - xMapOffset, (int) (hitBox.y - yDrawOffset) - yMapOffset, (int) (width * SCALE), (int) (SCALE * height), null);
 
-        drawHitBox(g, xMapOffset, yMapOffset);
+        if (Playing.DEBUG)
+            drawHitBox(g, xMapOffset, yMapOffset);
     }
     // TODO: NEED TO BE MOVED TO ANIMATION
 
