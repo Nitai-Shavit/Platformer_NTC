@@ -4,7 +4,7 @@ import static main.Game.SCALE;
 import static utilz.Constants.PlayerConstants.IDLE;
 
 
-public class Player extends Entity {
+public class Player extends Creature {
 
     // CONSTRUCTOR
     public Player(int x, int y, int mass, int width, int height, float entityScaling) {
@@ -15,7 +15,7 @@ public class Player extends Entity {
         this.currentAction = IDLE;
         super.loadAnimations();
         this.movementStrength = 5;
-        this.jumpStrength = 20 * mass;
+        this.jumpStrength = (float) (22.5 * mass);
         initHitbox(x + xDrawOffset, y + yDrawOffset, (int) (entityScaling * 18 * SCALE), (int) (entityScaling * 38 * SCALE));
     }
 

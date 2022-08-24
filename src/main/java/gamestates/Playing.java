@@ -4,7 +4,6 @@ import entities.Entity;
 import entities.Player;
 import main.CollisionHandler;
 import main.Game;
-import main.Movement;
 import utilz.Constants;
 import world.*;
 
@@ -59,18 +58,16 @@ public class Playing extends State implements StateMethods {
 
     private void entityUpdate(Entity entity) {
         entity.update();
-        if (entity.isMoving()) {
-            updateEntityPosition(entity);
-            entity.setAirborne(!entityOnGround(entity));
-        }
+        updateEntityPosition(entity);
+        entity.setAirborne(!entityOnGround(entity));
     }
 
     private void updateEntityPosition(Entity entity) {
         //Check for collisions and let them do their thing
         checkCollisions(player);
         // Move entity.
-        Movement.updateXPosition(entity);
-        Movement.updateYPosition(entity);
+        entity.updatePositionX();
+        entity.updatePositionY();
     }
 
 

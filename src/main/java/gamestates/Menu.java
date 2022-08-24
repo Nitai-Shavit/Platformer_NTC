@@ -14,7 +14,6 @@ public class Menu extends State implements StateMethods {
     public static final int BUTTON_MARGIN = 150;
     public static final int BUTTON_DISTANCE = 70;
     private final int MENU_MARGIN = 45;
-    private final MenuButton[] buttons = new MenuButton[4];
     private BufferedImage bgImage;
     private int menuX, menuY, menuWidth, menuHeight;
     private GameState[] gameStatesMenuOrder = {GameState.PLAYING, GameState.OPTIONS, GameState.QUIT, GameState.BUILDER};

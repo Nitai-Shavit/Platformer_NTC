@@ -2,7 +2,6 @@ package entities;
 
 import gamestates.Playing;
 import main.Action;
-import main.Movement;
 import utilz.LoadSave;
 import utilz.Methods;
 import world.GameMap;
@@ -16,6 +15,8 @@ import java.util.List;
 import static gamestates.Playing.DEBUG;
 import static main.Game.SCALE;
 import static utilz.Constants.PlayerConstants.*;
+import static utilz.Constants.WorldConstants.*;
+import static utilz.Methods.bool2int;
 
 
 public abstract class Entity {
@@ -35,9 +36,9 @@ public abstract class Entity {
     protected float xDrawOffset, yDrawOffset; // Offset between topleft corner of sprite and top left of actual character.
     float mass; // Mass Of Entity , affects movement.
     float movementStrength; // how much momentum you put into horizontal movement.
-    float jumpStrength; // How much momentum you put into Jumping
-    boolean moving, attacking; // Current Action state.
-    protected boolean left, right, down, jump; // current direction action.
+//    float jumpStrength; // How much momentum you put into Jumping
+//    boolean moving, attacking; // Current Action state.
+//    protected boolean left, right, down, jump; // current direction action.
     protected boolean airborne; // if entity in air. (not on ground)
     protected Rectangle2D.Float hitBox; //  entity's hitbox
     protected float entityScaling; // Scales how big the entity is , including hitbox.
@@ -78,24 +79,28 @@ public abstract class Entity {
      */
     public void update() {
         updateSpeed();
-        updateAnimationTick();
-        setAnimation();
+        updateDirection();
+    }
+
+    private void updateDirection() {
+        if (dx < 0)
+            this.facingLeft = true;
+        else if (dx > 0) {
+            this.facingLeft = false;
+        }
     }
 
     /**
      * Calculates and update anything related to the movement of the entity.
      */
     public void updateSpeed() {
+        updateForceX();
+        updateMomentumX();
+        updateSpeedX();
 
-        Movement.updateXForce(this);
-        Movement.updateXMomentum(this);
-        Movement.updateXSpeed(this);
-
-        Movement.updateYForce(this);
-        Movement.updateYMomentum(this);
-        Movement.updateYSpeed(this);
-
-        moving = dx != 0.0 || dy != 0.0;
+        updateForceY();
+        updateMomentumY();
+        updateSpeedY();
     }
 
 
@@ -121,15 +126,6 @@ public abstract class Entity {
         }
     }
 
-    /**
-     * Resets all movement directions.
-     */
-    public void resetDirBooleans() {
-        left = false;
-        right = false;
-        down = false;
-        jump = false;
-    }
 
     /**
      * renders/draws anything related to the entity.
@@ -154,37 +150,59 @@ public abstract class Entity {
         if (Playing.DEBUG)
             drawHitBox(g, xMapOffset, yMapOffset);
     }
-    // TODO: NEED TO BE MOVED TO ANIMATION
 
-    private void setAnimation() {
-        int startAni = currentAction;
-        currentAction = (moving) ? RUN : IDLE;
-        if (airborne)
-            currentAction = (dy < 0) ? JUMP : FALL;
-        if (attacking) {
-            currentAction = ATTACK_1_NM;
-        }
-        if (startAni != currentAction)
-            resetAniTick();
+
+    //Movement Start
+
+    public void updatePositionX() {
+        hitBox.x += dx;
     }
 
-    private void updateAnimationTick() {
-        aniTick++;
-        if (aniTick >= aniSpeed) {
-            aniTick = 0;
-            aniIndex++;
-            if (aniIndex >= getSpriteAmount(this.currentAction)) {
-                aniIndex = 0;
-                attacking = false;
-            }
+    public void updateSpeedX() {
+        dx += (momentumX + forceX) / mass;
+        if (Math.abs(dx) <= 0.001f) dx = 0;
+        else if (dx > MAX_HORIZONTAL_SPEED) {
+            dx = MAX_HORIZONTAL_SPEED;
+        } else if (dx < -MAX_HORIZONTAL_SPEED) {
+            dx = -MAX_HORIZONTAL_SPEED;
         }
     }
 
-    private void resetAniTick() {
-        aniTick = 0;
-        aniIndex = 0;
+    public void updateForceX() {
+        forceX = 0;
+        forceX += -Math.signum(dx) * FRICTION * GRAVITY * mass;
     }
-    // END OF NEEDED TO BE MOVED TO ANIMATION
+
+    public void updateMomentumX() {
+        momentumX = 0;
+    }
+
+
+    public void updatePositionY() {
+        hitBox.y += dy;
+    }
+
+    public void updateSpeedY() {
+        if (!airborne) dy = 0;
+        dy += (momentumY + forceY) / mass;
+        if (Math.abs(dy) <= 0.01f) dy = 0;
+        else if (dy > MAX_VERTICAL_SPEED) {
+            //Limit Falling Speed
+            dy = MAX_VERTICAL_SPEED;
+        } else if (dy < -MAX_VERTICAL_SPEED * JUMP_MAX_SPEED_MULTIPLAYER) {
+            dy = (-MAX_VERTICAL_SPEED * JUMP_MAX_SPEED_MULTIPLAYER);
+        }
+    }
+
+    public void updateMomentumY() {
+        momentumY = 0;
+    }
+
+    public void updateForceY() {
+        forceY = 0;
+        forceY += GRAVITY * mass;
+    }
+    // Movement End
 
     /**
      * Resets all movement values on the X direction.
@@ -211,30 +229,6 @@ public abstract class Entity {
 
     public void setY(float y) {
         this.hitBox.y = y * SCALE;
-    }
-
-    public void setMoving(boolean moving) {
-        this.moving = moving;
-    }
-
-    public void setAttacking(boolean attacking) {
-        this.attacking = attacking;
-    }
-
-    public void setLeft(boolean left) {
-        this.left = left;
-    }
-
-    public void setJump(boolean jump) {
-        this.jump = jump;
-    }
-
-    public void setRight(boolean right) {
-        this.right = right;
-    }
-
-    public void setDown(boolean down) {
-        this.down = down;
     }
 
     public void setCurrentAction(int currentAction) {
@@ -307,36 +301,8 @@ public abstract class Entity {
         return hitBox;
     }
 
-    public boolean isLeft() {
-        return left;
-    }
-
-    public boolean isJump() {
-        return jump;
-    }
-
-    public boolean isRight() {
-        return right;
-    }
-
-    public boolean isDown() {
-        return down;
-    }
-
-    public boolean isMoving() {
-        return moving;
-    }
-
-    public boolean isAttacking() {
-        return attacking;
-    }
-
     public float getMovementStrength() {
         return this.movementStrength;
-    }
-
-    public float getJumpStrength() {
-        return this.jumpStrength;
     }
 
     public float getMass() {

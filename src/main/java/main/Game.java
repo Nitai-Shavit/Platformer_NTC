@@ -84,7 +84,7 @@ public class Game implements Runnable {
 
     public void windowFocusLost() {
         if (GameState.state == GameState.PLAYING) {
-            playing.getPlayer().resetDirBooleans();
+            playing.windowFocusLost();
         }
     }
 
