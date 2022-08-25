@@ -6,7 +6,7 @@ import utilz.LoadSave;
 import java.util.HashMap;
 
 public class MapManager {
-    private static HashMap<Integer, GameMap> maps = new HashMap<>();
+    private HashMap<Integer, GameMap> maps = new HashMap<>();
 
     public MapManager(Game game) {
 //        importTileSet();
@@ -19,7 +19,7 @@ public class MapManager {
         maps.put(1, new GameMap(LoadSave.getMapData(LoadSave.MAPS_DIR,"map_1.json")));
     }
 
-    public static GameMap getMapbyId(int id) {
+    public GameMap getMapbyId(int id) {
         return maps.get(id);
     }
 }

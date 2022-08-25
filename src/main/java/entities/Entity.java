@@ -2,27 +2,21 @@ package entities;
 
 import gamestates.Playing;
 import main.Action;
-import utilz.LoadSave;
-import utilz.Methods;
-import world.GameMap;
 
 import java.awt.*;
 import java.awt.geom.Rectangle2D;
-import java.awt.image.BufferedImage;
-import java.io.File;
 import java.util.List;
 
-import static gamestates.Playing.DEBUG;
 import static main.Game.SCALE;
-import static utilz.Constants.PlayerConstants.*;
 import static utilz.Constants.WorldConstants.*;
-import static utilz.Methods.bool2int;
 
 
 public abstract class Entity {
 
-    protected BufferedImage[][] animations;
-    protected int aniTick, aniIndex, aniSpeed = 10;
+    protected int entityId;
+    protected EntityType entityType;
+    protected Animation[] animations;
+    protected int aniTick, aniIndex;
     protected int currentAction;
     protected int x, y; //  X,Y position in Screen
     protected float dx;
@@ -47,7 +41,8 @@ public abstract class Entity {
     List<Action> actions;
 
     //Constructor
-    public Entity(int x, int y, int mass, int width, int height, float entityScaling) {
+    public Entity(int entityId,int x, int y, int mass, int width, int height, float entityScaling) {
+        this.entityId = 0;
         this.x = x;
         this.y = y;
         this.width = (int) (width * entityScaling);
@@ -108,22 +103,6 @@ public abstract class Entity {
      * loads animations from res/player_sprites
      */
     void loadAnimations() {
-
-        animations = new BufferedImage[30][12];
-
-        File[] files = new File("src/main/res/player_sprites").listFiles();
-        int i = 0;
-        assert files != null;
-        for (File file : files) {
-            if (file.isFile()) {
-                BufferedImage img = LoadSave.getSpriteAtlas(LoadSave.PLAYER_ATLAS_DIR, file.getName());
-                int animation_length = img.getWidth() / 120; // Size of every Animation Frame is 120*80
-                for (int j = 0; j < animation_length; j++) {
-                    animations[i][j] = img.getSubimage(120 * j, 0, 120, 80);
-                }
-                i++;
-            }
-        }
     }
 
 
@@ -135,7 +114,7 @@ public abstract class Entity {
      * @param yMapOffset
      */
     public void render(Graphics g, int xMapOffset, int yMapOffset) {
-        BufferedImage image = animations[currentAction][aniIndex];
+//        BufferedImage image = animations[currentAction][aniIndex];
 
         if (dx < 0)
             facingLeft = true;
@@ -143,9 +122,9 @@ public abstract class Entity {
             facingLeft = false;
         }
         if (facingLeft) {
-            g.drawImage(image, (int) (hitBox.x - xDrawOffset + (width - 18) * SCALE) - xMapOffset, (int) (hitBox.y - yDrawOffset) - yMapOffset, -(int) (width * SCALE), (int) (SCALE * height), null);
+            g.drawImage(animations[currentAction].getSprites()[aniIndex], (int) (hitBox.x - xDrawOffset + (width - 18) * SCALE) - xMapOffset, (int) (hitBox.y - yDrawOffset) - yMapOffset, -(int) (width * SCALE), (int) (SCALE * height), null);
         } else
-            g.drawImage(image, (int) (hitBox.x - xDrawOffset) - xMapOffset, (int) (hitBox.y - yDrawOffset) - yMapOffset, (int) (width * SCALE), (int) (SCALE * height), null);
+            g.drawImage(animations[currentAction].getSprites()[aniIndex], (int) (hitBox.x - xDrawOffset) - xMapOffset, (int) (hitBox.y - yDrawOffset) - yMapOffset, (int) (width * SCALE), (int) (SCALE * height), null);
 
         if (Playing.DEBUG)
             drawHitBox(g, xMapOffset, yMapOffset);

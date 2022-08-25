@@ -1,5 +1,6 @@
 package entities;
 
+import static entities.EntityType.CREATURE;
 import static utilz.Constants.PlayerConstants.*;
 import static utilz.Methods.bool2int;
 
@@ -10,25 +11,23 @@ public class Creature extends Entity {
     float jumpStrength; // How much momentum you put into Jumping
     boolean moving, attacking; // Current Action state.
 
-    public Creature(int x, int y, int mass, int width, int height, float entityScaling) {
-        super(x, y, mass, width, height, entityScaling);
+    public Creature(int entityId,int x, int y, int mass, int width, int height, float entityScaling) {
+        super(entityId,x, y, mass, width, height, entityScaling);
+        currentAction = IDLE;
+        entityType = CREATURE;
+        animations = new Animation[7];
     }
 
-//    protected void updateCurrentAction() {
-//        int startAni = currentAction;
-//        currentAction = (moving) ? RUN : IDLE;
-//        if (airborne)
-//            currentAction = (dy < 0) ? JUMP : FALL;
-//        if (attacking) {
-//            currentAction = ATTACK;
-//            attacking = false;
-//            System.out.println("I AM ATTACKING");
-//        }
-//        if (startAni != currentAction){
-//            System.out.println("got here fam.");
-//        }
-//
-//    }
+    @Override
+    void loadAnimations() {
+        for (int i = 0; i < animations.length; i++) {
+            if (i == ATTACK) {
+                animations[i] = new Animation(0, i, 5, true);
+            } else
+                animations[i] = new Animation(0, i, 10, true);
+        }
+    }
+
 
     @Override
     public void update() {
@@ -66,25 +65,25 @@ public class Creature extends Entity {
         if (airborne)
             currentAction = (dy < 0) ? JUMP : FALL;
         if (attacking) {
-            currentAction = ATTACK_1_NM;
+            currentAction = ATTACK;
         }
         if (startAni != currentAction)
-            resetAniTick();
+            resetAnimation();
     }
 
     private void updateAnimationTick() {
         aniTick++;
-        if (aniTick >= aniSpeed) {
+        if (aniTick >= animations[currentAction].getAnimationTime()) {
             aniTick = 0;
             aniIndex++;
-            if (aniIndex >= getSpriteAmount(this.currentAction)) {
+            if (aniIndex >= animations[currentAction].getSpriteLength()) {
                 aniIndex = 0;
                 attacking = false;
             }
         }
     }
 
-    private void resetAniTick() {
+    private void resetAnimation() {
         aniTick = 0;
         aniIndex = 0;
     }

@@ -35,7 +35,7 @@ public class TileManager {
     }
 
     private void loadAtlas(int tileid) {
-        atlas.put(tileid,LoadSave.getSpriteAtlas(LoadSave.TILE_ATLAS_DIR, "Tile_" + tileid + ".png"));
+        atlas.put(tileid, LoadSave.getSpriteAtlas(LoadSave.TILE_ATLAS_DIR + "Tile_" + tileid + ".png"));
     }
 
     private void createTiles() {

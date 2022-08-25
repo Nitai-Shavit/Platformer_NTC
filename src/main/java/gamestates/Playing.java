@@ -34,7 +34,7 @@ public class Playing extends State implements StateMethods {
     private void initClasses() {
         tileManager = new TileManager(game);
         mapManager = new MapManager(game);
-        map = MapManager.getMapbyId(0);
+        map = mapManager.getMapbyId(0);
         collisionHandler = new CollisionHandler(this);
         player = new Player(100, 100, 5, 120, 80, 1.5f);
     }
@@ -157,22 +157,8 @@ public class Playing extends State implements StateMethods {
         return (blockLeft || blockRight);
     }
 
-    private boolean checkPlayerInPortal() {
-        float x = (float) player.getHitBox().getX();
-        float y = (float) player.getHitBox().getY();
-        float height = (float) player.getHitBox().getHeight();
-        float width = (float) player.getHitBox().getWidth();
-        if (!map.isTilePortal(player.getX(), player.getY()))
-            if (!map.isTilePortal(x, y + height / 2))
-                if (!map.isTilePortal(x, y + height))
-                    if (!map.isTilePortal(x + width, y))
-                        if (!map.isTilePortal(x + width, y + height / 2))
-                            return map.isTilePortal(x + width, y + height);
-        return true;
-    }
-
     public void transferMap(int mapid, int xSpawn, int ySpawn) {
-        this.map = MapManager.getMapbyId(mapid);
+        this.map = mapManager.getMapbyId(mapid);
         player.setX(xSpawn);
         player.setY(ySpawn);
     }
