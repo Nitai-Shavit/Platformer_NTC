@@ -36,7 +36,7 @@ public class MenuButton {
 
     private void loadImages() {
         images = new BufferedImage[3];
-        BufferedImage temp = LoadSave.getSpriteAtlas(LoadSave.USER_INTERFACE_DIR, "button_atlas.png");
+        BufferedImage temp = LoadSave.getSpriteAtlas(LoadSave.USER_INTERFACE_DIR + "button_atlas.png");
         for (int i = 0; i < images.length; i++) {
             images[i] = temp.getSubimage(i * B_WIDTH_DEFAULT, rowIndex * B_HEIGHT_DEFAULT, B_WIDTH_DEFAULT, B_HEIGHT_DEFAULT);
         }

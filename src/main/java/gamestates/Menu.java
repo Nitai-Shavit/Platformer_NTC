@@ -29,7 +29,7 @@ public class Menu extends State implements StateMethods {
      * Loads the menu_background.png (not the menu screen background)
      */
     private void loadBackground() {
-        bgImage = LoadSave.getSpriteAtlas(LoadSave.USER_INTERFACE_DIR, "menu_background.png");
+        bgImage = LoadSave.getSpriteAtlas(LoadSave.USER_INTERFACE_DIR + "menu_background.png");
         menuWidth = (int) (bgImage.getWidth() * Game.SCALE);
         menuHeight = (int) (bgImage.getHeight() * Game.SCALE);
         menuX = Game.GAME_WIDTH / 2 - menuWidth / 2;

@@ -20,7 +20,7 @@ public class CollisionHandler {
                 entity.resetMovementY();
                 break;
             case PORTAL:
-                playing.transferMap(1,100,100);
+                playing.transferMap(1, 100, 100);
                 break;
 
         }
@@ -29,13 +29,12 @@ public class CollisionHandler {
     public void collisionRight(Collision collision, Entity entity) {
         switch (collision) {
             case SOLID:
-                entity.getHitBox().x = ((int) ((entity.getHitBox().x + entity.getHitBox().width / 2) / TILE_SIZE)) * TILE_SIZE + //Tile X Position
-                        (int) (TILE_SIZE - entity.getHitBox().width) + // Offset of Entity Width to get actual position, Here in case width is bigger than a tile
-                        (((int) (entity.getHitBox().width / TILE_SIZE)) * TILE_SIZE) - 1; // move tiles needed left so right side will touch wall
+                entity.getHitBox().x = TILE_SIZE * ((int) ((entity.getHitBox().x + entity.getHitBox().width + entity.getDx()) / TILE_SIZE)) // Collided_Tile_X;
+                -entity.getHitBox().width - 1;
                 entity.resetMovementX();
                 break;
             case PORTAL:
-                playing.transferMap(1,100,100);
+                playing.transferMap(1, 100, 100);
                 break;
         }
     }
@@ -47,7 +46,7 @@ public class CollisionHandler {
                 entity.resetMovementY();
                 break;
             case PORTAL:
-                playing.transferMap(1,100,100);
+                playing.transferMap(1, 100, 100);
                 break;
         }
     }
@@ -59,7 +58,7 @@ public class CollisionHandler {
                 entity.resetMovementX();
                 break;
             case PORTAL:
-                playing.transferMap(1,100,100);
+                playing.transferMap(1, 100, 100);
                 break;
         }
     }
