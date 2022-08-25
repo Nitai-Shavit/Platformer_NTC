@@ -17,7 +17,7 @@ public class LoadSave {
     public static final String MAP_ATLAS_DIR = "map_sprites/";
     public static final String TILE_ATLAS_DIR = "map_sprites/tiles/";
     public static final String USER_INTERFACE_DIR = "ui_sprites/";
-    public static final String MAPS_DIR = "maps/";
+    public static final String MAPS_DIR = "maps/";    public static final String CREATURE_SPRITE_DIR = "entities_sprites/creatures/";
 
     public static BufferedImage getSpriteAtlas(String filePath, String fileName) {
         BufferedImage img = null;
